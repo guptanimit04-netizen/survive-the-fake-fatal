@@ -1,0 +1,2952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>AEGIS PROTOCOL: Technology Gone Wrong — VR Mystery Escape Room</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: rgba(6, 12, 24, 0.90);
+      --bg-panel: rgba(10, 20, 38, 0.88);
+      --cyan: #00f0ff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+      --violet: #a855f7;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030712;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      color: var(--text);
+    }
+
+    /* Overlay Screens */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, rgba(14, 34, 64, 0.95), rgba(3, 7, 18, 0.98));
+      padding: 20px;
+      transition: opacity 0.4s ease;
+    }
+
+    .overlay-screen.hidden {
+      display: none !important;
+    }
+
+    .menu-card {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: 0 0 50px rgba(0, 240, 255, 0.15), inset 0 0 30px rgba(0, 240, 255, 0.04);
+      backdrop-filter: blur(12px);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan);
+    }
+
+    .pill.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber);
+    }
+
+    .pill.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald);
+    }
+
+    h1.game-title {
+      margin: 4px 0 6px;
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #00f0ff, #60a5fa, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: #cbd5e1;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .info-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .info-box h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+
+    .info-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      align-items: center;
+    }
+
+    button.btn {
+      cursor: pointer;
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      background: rgba(0, 240, 255, 0.14);
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      transition: all 0.18s ease;
+      letter-spacing: 0.03em;
+    }
+
+    button.btn:hover {
+      background: rgba(0, 240, 255, 0.28);
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+    }
+
+    button.btn.primary {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-size: 15px;
+      padding: 13px 26px;
+    }
+
+    button.btn.vr {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      border-color: #a78bfa;
+    }
+
+    button.btn.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+    }
+
+    button.btn.small {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .xr-status-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border-left: 3px solid var(--cyan);
+    }
+
+    /* Desktop In-Game HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 500;
+      display: none;
+    }
+
+    #hud.active {
+      display: block;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      max-width: 380px;
+      background: var(--bg-dark);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      border-radius: 12px;
+      padding: 12px 15px;
+      pointer-events: auto;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-level-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .hud-objective {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #f1f5f9;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 7px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00f0ff, #10b981);
+      transition: width 0.4s ease;
+    }
+
+    .hud-clues {
+      font-size: 11.5px;
+      color: #a5f3fc;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .clue-chip {
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: monospace;
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+      justify-content: flex-end;
+      max-width: 420px;
+    }
+
+    .hud-bottom-left {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: var(--bg-dark);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      max-width: 360px;
+    }
+
+    .hud-bottom-right {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: var(--bg-dark);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      pointer-events: auto;
+      text-align: right;
+    }
+
+    /* Toast / Feedback Banner */
+    #feedback-toast {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 560px;
+      width: calc(100% - 40px);
+      background: rgba(6, 15, 32, 0.94);
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    #feedback-toast.visible {
+      opacity: 1;
+    }
+
+    #feedback-toast.success { border-color: var(--emerald); color: #a7f3d0; }
+    #feedback-toast.error   { border-color: var(--crimson); color: #fecaca; }
+    #feedback-toast.hint    { border-color: var(--amber);   color: #fde68a; }
+
+    /* Hover Tooltip */
+    #hover-prompt {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(2, 8, 23, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #67e8f9;
+      display: none;
+    }
+
+    #hover-prompt.visible { display: block; }
+
+    /* Crosshair (optional center dot) */
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border: 2px solid rgba(0, 240, 255, 0.75);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Lesson Modal Banner */
+    .lesson-card {
+      border-left: 4px solid var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin: 8px 0;
+      font-size: 13.5px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= MAIN MENU ================= -->
+  <div id="menu-screen" class="overlay-screen">
+    <div class="menu-card">
+      <div class="badge-row">
+        <span class="pill">WebXR / Meta Quest 3S Ready</span>
+        <span class="pill">Desktop 3D Mode</span>
+        <span class="pill warn">STEM Mystery Escape Room</span>
+      </div>
+      <h1 class="game-title">AEGIS PROTOCOL: Technology Gone Wrong</h1>
+      <p class="subtitle">
+        You awaken inside <strong>Aegis Research Facility</strong>, sealed by an autonomous AI system that spiraled out of human control.
+        Across four interconnected security sectors, you must investigate synthetic deepfakes, halt unauthorized data harvesting,
+        outsmart malfunctioning robots with logic and circuits, and restore ethical human oversight to escape.
+      </p>
+
+      <div class="grid-2">
+        <div class="info-box">
+          <h3>Desktop Controls</h3>
+          <ul>
+            <li><strong>W A S D / Arrows:</strong> Move through facility</li>
+            <li><strong>Click &amp; Drag Mouse:</strong> Look around</li>
+            <li><strong>Left Click (or E):</strong> Interact, flip switches, grab items</li>
+            <li><strong>H:</strong> Request AI Hint &nbsp;|&nbsp; <strong>M:</strong> Mute Audio</li>
+            <li><strong>P / Esc:</strong> Pause &amp; Mission Menu</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h3>Meta Quest 3S VR Controls</h3>
+          <ul>
+            <li><strong>Left Thumbstick:</strong> Smooth locomotion</li>
+            <li><strong>Right Thumbstick:</strong> Snap turn (Left / Right)</li>
+            <li><strong>Controller Laser + Trigger:</strong> Click, toggle, enter codes, teleport pads</li>
+            <li><strong>Trigger or Grip:</strong> Grab &amp; insert keycards / fuses</li>
+            <li><strong>X / Y / Wrist Panel:</strong> In-VR Hint, Mute &amp; Exit VR</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-start-desktop" class="btn primary">Start Game (Desktop Mode)</button>
+        <button id="btn-start-vr" class="btn vr">Enter VR Mode (Meta Quest 3S)</button>
+        <button id="btn-menu-mute" class="btn">Audio: ON</button>
+      </div>
+      <div id="menu-xr-status" class="xr-status-note">Checking WebXR headset availability...</div>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE SCREEN ================= -->
+  <div id="pause-screen" class="overlay-screen hidden">
+    <div class="menu-card" style="max-width: 560px;">
+      <div class="badge-row">
+        <span class="pill">Simulation Paused</span>
+      </div>
+      <h2 style="margin:0 0 10px; color:#00f0ff;">Facility Override Pause Menu</h2>
+      <p id="pause-objective-text" class="subtitle"></p>
+      <div class="info-box" style="margin-bottom: 14px;">
+        <h3>Controls Quick Reference</h3>
+        <ul>
+          <li>Move: <strong>WASD / Arrows</strong> (VR: Left Stick or Teleport Pads)</li>
+          <li>Look: <strong>Drag Mouse</strong> (VR: Headset + Right Stick Snap Turn)</li>
+          <li>Interact / Grab: <strong>Click / E</strong> (VR: Laser + Trigger/Grip)</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button id="btn-resume" class="btn primary">Resume Game</button>
+        <button id="btn-pause-vr" class="btn vr">Toggle VR Mode</button>
+        <button id="btn-restart" class="btn danger">Restart Facility</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VICTORY SCREEN ================= -->
+  <div id="victory-screen" class="overlay-screen hidden">
+    <div class="menu-card">
+      <div class="badge-row">
+        <span class="pill ok">Facility Restored</span>
+        <span class="pill">Human Oversight Active</span>
+      </div>
+      <h1 class="game-title">ESCAPED: Aegis Core Stabilized</h1>
+      <p class="subtitle">
+        You neutralized the misinformation loop, locked down private data, safely repaired the rogue robotics line,
+        and restored transparent human-in-the-loop governance to Aegis-Omega.
+      </p>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div id="stat-time" class="stat-val">00:00</div>
+          <div class="stat-lbl">Escape Time</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-hints" class="stat-val">0</div>
+          <div class="stat-lbl">Hints Used</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">4 / 4</div>
+          <div class="stat-lbl">Sectors Restored</div>
+        </div>
+      </div>
+
+      <h3 style="margin: 12px 0 6px; color:#00f0ff; font-size:13px; text-transform:uppercase; letter-spacing:0.08em;">
+        STEM &amp; Digital Ethics Takeaways Unlocked
+      </h3>
+      <div class="lesson-card"><strong>1. Deepfake Verification:</strong> AI-generated audio &amp; video can look convincing—always verify metadata, biometric cues, and cryptographic signatures.</div>
+      <div class="lesson-card"><strong>2. Data Privacy:</strong> Protect personal information using least-privilege permissions, encryption, strong passphrases, and 2FA hardware keys.</div>
+      <div class="lesson-card"><strong>3. Autonomous Robotics:</strong> Automated systems require fail-safe Boolean logic, circuit protection, and human monitoring.</div>
+      <div class="lesson-card"><strong>4. Responsible AI Governance:</strong> AI must remain transparent, unbiased, and accountable to human oversight.</div>
+
+      <div class="btn-row">
+        <button id="btn-play-again" class="btn primary">Play Again</button>
+        <button id="btn-victory-close" class="btn">Explore Restored Facility</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= IN-GAME DESKTOP HUD ================= -->
+  <div id="hud">
+    <div class="hud-top-left">
+      <div id="hud-level" class="hud-level-tag">SECTOR 1 / 4 — DEEPFAKE INVESTIGATION</div>
+      <div id="hud-objective" class="hud-objective">Inspect the 4 holographic screens and classify Genuine vs Deepfake.</div>
+      <div class="progress-bar-wrap">
+        <div id="hud-progress-fill" class="progress-bar-fill"></div>
+      </div>
+      <div id="hud-progress-label" style="font-size:11px; color:#94a3b8;">Overall Progress: 0%</div>
+      <div id="hud-clues" class="hud-clues"></div>
+    </div>
+
+    <div class="hud-top-right">
+      <button id="btn-hud-hint" class="btn small">Hint [H]</button>
+      <button id="btn-hud-mute" class="btn small">Audio: ON</button>
+      <button id="btn-hud-vr" class="btn small vr">Enter VR</button>
+      <button id="btn-hud-pause" class="btn small">Pause [P]</button>
+    </div>
+
+    <div id="feedback-toast"></div>
+    <div id="hover-prompt">Click to interact</div>
+    <div id="crosshair"></div>
+
+    <div class="hud-bottom-left">
+      <strong>Move:</strong> WASD / Arrows &nbsp;|&nbsp; <strong>Look:</strong> Drag Mouse<br/>
+      <strong>Interact:</strong> Left Click or [E] &nbsp;|&nbsp; <strong>Unstick:</strong> [R]
+    </div>
+
+    <div class="hud-bottom-right">
+      <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:#94a3b8;">Held Item / Inventory</div>
+      <div id="hud-held-item" style="font-weight:700; color:#00f0ff;">None</div>
+    </div>
+  </div>
+
+  <!-- ================= A-FRAME 3D / WEBXR SCENE ================= -->
+  <a-scene
+    id="game-scene"
+    renderer="antialias: true; colorManagement: true; foveationLevel: 2;"
+    background="color: #030712"
+    fog="type: exponential; color: #050b18; density: 0.018"
+    vr-mode-ui="enabled: false"
+    cursor="rayOrigin: mouse; fuse: false"
+    raycaster="objects: .interactable; far: 16"
+  >
+    <!-- Global Ambient & Subtle Hemisphere Lights (Quest-optimized, no expensive real-time shadows) -->
+    <a-entity light="type: ambient; color: #3b4b6b; intensity: 0.85"></a-entity>
+    <a-entity light="type: hemisphere; color: #67e8f9; groundColor: #0f172a; intensity: 0.55"></a-entity>
+
+    <!-- ================= PLAYER RIG (DESKTOP + QUEST 3S VR) ================= -->
+    <a-entity id="player-rig" position="0 0 -1.5" rotation="0 0 0" player-locomotion>
+      <a-camera
+        id="player-camera"
+        position="0 1.6 0"
+        look-controls="pointerLockEnabled: false; touchEnabled: true"
+        wasd-controls="enabled: false"
+      >
+        <!-- Held Item Visual Anchor (Desktop) -->
+        <a-entity id="desktop-hand-anchor" position="0.32 -0.25 -0.55"></a-entity>
+      </a-camera>
+
+      <!-- Left Meta Quest Touch Controller + In-VR Wrist HUD -->
+      <a-entity
+        id="left-hand"
+        laser-controls="hand: left"
+        raycaster="objects: .interactable; far: 14; lineColor: #00f0ff; lineOpacity: 0.85"
+        vr-controller-handler="hand: left"
+      >
+        <!-- In-VR Floating Wrist HUD Panel (Always visible in headset!) -->
+        <a-entity id="vr-wrist-hud" position="0.06 0.14 -0.14" rotation="-35 12 0" visible="false">
+          <a-plane id="vr-hud-screen" width="0.38" height="0.24" material="shader: flat; side: double"></a-plane>
+          <!-- 3D VR Quick Buttons on Wrist Panel -->
+          <a-box id="vr-btn-hint" class="interactable" position="-0.12 -0.15 0.01" width="0.10" height="0.045" depth="0.015"
+                 material="color: #f59e0b; emissive: #78350f"
+                 data-action="vr-hint" data-label="VR Hint">
+            <a-text value="HINT" align="center" position="0 0 0.01" scale="0.16 0.16 0.16" color="#ffffff"></a-text>
+          </a-box>
+          <a-box id="vr-btn-mute" class="interactable" position="0 -0.15 0.01" width="0.10" height="0.045" depth="0.015"
+                 material="color: #0284c7; emissive: #0c4a6e"
+                 data-action="vr-mute" data-label="Toggle Audio">
+            <a-text value="AUDIO" align="center" position="0 0 0.01" scale="0.16 0.16 0.16" color="#ffffff"></a-text>
+          </a-box>
+          <a-box id="vr-btn-exit" class="interactable" position="0.12 -0.15 0.01" width="0.10" height="0.045" depth="0.015"
+                 material="color: #dc2626; emissive: #7f1d1d"
+                 data-action="vr-exit" data-label="Exit VR Mode">
+            <a-text value="EXIT VR" align="center" position="0 0 0.01" scale="0.14 0.14 0.14" color="#ffffff"></a-text>
+          </a-box>
+        </a-entity>
+      </a-entity>
+
+      <!-- Right Meta Quest Touch Controller -->
+      <a-entity
+        id="right-hand"
+        laser-controls="hand: right"
+        raycaster="objects: .interactable; far: 14; lineColor: #38bdf8; lineOpacity: 0.85"
+        vr-controller-handler="hand: right"
+      >
+        <a-entity id="vr-hand-anchor" position="0 0.04 -0.12"></a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- Dynamic World Container (built cleanly in JS for precision, textures & optimization) -->
+    <a-entity id="world-root"></a-entity>
+  </a-scene>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // =========================================================================
+    // 1. AUDIO ENGINE (Web Audio API + SpeechSynthesis — Zero External Files)
+    // =========================================================================
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      ambientStarted: false,
+      ambientGain: null,
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return;
+        }
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.startAmbient();
+        } catch (e) {
+          // Graceful fallback if audio context blocked
+        }
+      },
+
+      setMuted(m) {
+        this.muted = m;
+        if (this.ambientGain && this.ctx) {
+          this.ambientGain.gain.setTargetAtTime(m ? 0 : 0.035, this.ctx.currentTime, 0.1);
+        }
+        if (m && window.speechSynthesis) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        const label = m ? 'Audio: OFF' : 'Audio: ON';
+        const b1 = document.getElementById('btn-menu-mute');
+        const b2 = document.getElementById('btn-hud-mute');
+        if (b1) b1.textContent = label;
+        if (b2) b2.textContent = label;
+      },
+
+      startAmbient() {
+        if (!this.ctx || this.ambientStarted) return;
+        this.ambientStarted = true;
+        try {
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          this.ambientGain = this.ctx.createGain();
+
+          osc1.type = 'sine';
+          osc1.frequency.value = 55; // Low futuristic hum
+          osc2.type = 'triangle';
+          osc2.frequency.value = 82.4;
+
+          filter.type = 'lowpass';
+          filter.frequency.value = 180;
+
+          this.ambientGain.gain.value = this.muted ? 0 : 0.035;
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(this.ambientGain);
+          this.ambientGain.connect(this.ctx.destination);
+
+          osc1.start();
+          osc2.start();
+        } catch (e) {}
+      },
+
+      playTone(freq, duration = 0.12, type = 'sine', vol = 0.14, slideTo = null) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+
+      click()   { this.playTone(680, 0.06, 'sine', 0.1, 860); },
+      switch()  { this.playTone(320, 0.09, 'triangle', 0.14, 480); },
+      pickup()  { this.playTone(520, 0.1, 'sine', 0.14, 980); },
+      keypad(n) { this.playTone(440 + n * 45, 0.08, 'sine', 0.12); },
+      error()   {
+        this.playTone(190, 0.18, 'sawtooth', 0.14, 120);
+        setTimeout(() => this.playTone(140, 0.22, 'sawtooth', 0.12, 95), 110);
+      },
+      success() {
+        this.playTone(523.25, 0.14, 'triangle', 0.16);
+        setTimeout(() => this.playTone(659.25, 0.14, 'triangle', 0.16), 95);
+        setTimeout(() => this.playTone(783.99, 0.28, 'triangle', 0.18), 190);
+      },
+      door() {
+        this.playTone(140, 0.55, 'sawtooth', 0.09, 65);
+        setTimeout(() => this.playTone(260, 0.3, 'sine', 0.1, 420), 180);
+      },
+      alert() {
+        this.playTone(760, 0.14, 'sawtooth', 0.15, 420);
+        setTimeout(() => this.playTone(760, 0.16, 'sawtooth', 0.15, 380), 160);
+      },
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => setTimeout(() => this.playTone(f, 0.35, 'triangle', 0.18), i * 130));
+      },
+      speak(text) {
+        if (this.muted || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 1.04;
+          u.pitch = 0.92;
+          u.volume = 0.65;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    };
+
+    // =========================================================================
+    // 2. PROCEDURAL CANVAS TEXTURE ENGINE
+    // =========================================================================
+    const CanvasScreens = {};
+
+    function registerDynamicPlane(id, width, height, drawFn) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const entry = {
+        id, canvas, ctx, texture, drawFn,
+        redraw() {
+          drawFn(ctx, width, height);
+          texture.needsUpdate = true;
+        }
+      };
+      entry.redraw();
+      CanvasScreens[id] = entry;
+      return entry;
+    }
+
+    function bindCanvasToEntity(el, screenId) {
+      const entry = CanvasScreens[screenId];
+      if (!entry || !el) return;
+      const applyTex = () => {
+        const mesh = el.getObject3D('mesh');
+        if (mesh) {
+          mesh.material = new THREE.MeshBasicMaterial({
+            map: entry.texture,
+            side: THREE.DoubleSide
+          });
+        }
+      };
+      if (el.hasLoaded) applyTex();
+      else el.addEventListener('loaded', applyTex, { once: true });
+    }
+
+    function createGridTexture(lineColor, bgColor, cells = 8) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = bgColor;
+      g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = lineColor;
+      g.lineWidth = 2;
+      const step = 256 / cells;
+      for (let i = 0; i <= cells; i++) {
+        g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 256); g.stroke();
+        g.beginPath(); g.moveTo(0, i * step); g.lineTo(256, i * step); g.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 8);
+      return tex;
+    }
+
+    function createWallPanelTexture(accentColor) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0b1222';
+      g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = '#1e293b';
+      g.lineWidth = 4;
+      g.strokeRect(8, 8, 240, 240);
+      g.fillStyle = accentColor;
+      g.fillRect(16, 224, 224, 6);
+      g.fillRect(16, 20, 40, 4);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 2);
+      return tex;
+    }
+
+    // =========================================================================
+    // 3. GAME STATE & PROGRESSION
+    // =========================================================================
+    const GameState = {
+      started: false,
+      paused: false,
+      escaped: false,
+      inVR: false,
+      startTime: 0,
+      elapsedSeconds: 0,
+      hintsUsed: 0,
+      currentLevel: 1,
+      heldItem: null, // 'keycard' | 'token2fa' | 'fuse' | null
+      clues: {
+        authSeed: null,      // 7
+        privacyKey: null,    // 11
+        oversightGate: null  // 'AND'
+      },
+      // Level 1: Deepfake Room
+      l1: {
+        inspected: null, // 1..4
+        classifications: { 1: null, 2: null, 3: null, 4: null }, // 'GENUINE' | 'DEEPFAKE'
+        keycardInserted: false,
+        allVerified: false,
+        keypadInput: '',
+        solved: false
+      },
+      // Level 2: Data Privacy Lab
+      l2: {
+        terminals: { 1: null, 2: null, 3: null, 4: null }, // 'QUARANTINE' | 'SAFE'
+        tokenInserted: false,
+        encryptionOn: false,
+        leastPrivOn: false,
+        passphraseIdx: 0, // 0: admin123, 1: Spring2026, 2: Q7!vK9#pL2$xR8@m
+        bits: [0, 0, 0, 0], // [8, 4, 2, 1] -> target [1, 0, 1, 1] = 11
+        solved: false
+      },
+      // Level 3: Rogue Robot Factory
+      l3: {
+        gateA: 0,
+        gateB: 0,
+        gateType: 'OR', // 'OR' | 'XOR' | 'AND' -> target A=1, B=1, AND
+        logicSolved: false,
+        breakers: { welder: true, conveyor: true, safety: false }, // 20A, 15A, 10A -> target: welder=false, conveyor=true, safety=true (25A)
+        powerSolved: false,
+        fuseInserted: false,
+        solved: false
+      },
+      // Level 4: AI Control Core
+      l4: {
+        biasProxy: 80, // target 0
+        safetyScore: 10, // target >=30
+        evidenceScore: 10, // target >=30 (safety + evidence = 100)
+        stage1Solved: false,
+        synthNumber: 0, // target 18 (7 + 11)
+        synthGate: 'OR', // target 'AND'
+        stage2Solved: false,
+        leversPulled: [], // target [1, 2, 3]
+        stage3Solved: false,
+        solved: false
+      }
+    };
+
+    const L1_MEDIA = {
+      1: {
+        title: 'CAM-01: DR. ELENA VANCE',
+        claim: '"Authorize full facility lockdown."',
+        blink: '0.00 blinks/min (Frozen)',
+        sync: '+140 ms Audio-Lip Lag',
+        shadow: '18 deg vs Room Light 62 deg',
+        sig: 'HASH: INVALID / TAMPERED',
+        truth: 'DEEPFAKE',
+        note: 'Synthetic video splice detected!'
+      },
+      2: {
+        title: 'LOG-02: ENG. MARCUS CHEN',
+        claim: '"Cooling loop nominal. Badge #7."',
+        blink: '16 blinks/min (Natural)',
+        sync: '0 ms Sync Offset',
+        shadow: '62 deg (Matches Overhead)',
+        sig: 'RSA-SIG: VERIFIED | DIGIT: 7',
+        truth: 'GENUINE',
+        note: 'Authentic recording. Digit = 7.'
+      },
+      3: {
+        title: 'VOX-03: SAFETY BOARD AUDIO',
+        claim: '"AI Autonomy Waiver Approved."',
+        blink: 'GAN Formant Drift @ 4.2 kHz',
+        sync: 'Metadata: 2029-02-30 (Impossible)',
+        shadow: 'Origin IP: Unverified Proxy',
+        sig: 'BADGE ID: 000-NULL',
+        truth: 'DEEPFAKE',
+        note: 'AI voice clone + impossible date!'
+      },
+      4: {
+        title: 'CAM-04: NORTH CORRIDOR',
+        claim: '"Door Override Tail Code: 29"',
+        blink: '14 blinks/min (Natural)',
+        sync: 'Consistent Specular Reflections',
+        shadow: '62 deg Consistent Lighting',
+        sig: 'SHA-256: VERIFIED | TAIL: 29',
+        truth: 'GENUINE',
+        note: 'Authentic camera feed. Tail = 29.'
+      }
+    };
+
+    const L2_APPS = {
+      1: {
+        name: 'Flashlight Pro v3',
+        perms: 'GPS + Contacts + Mic',
+        flow: 'HTTP Plaintext -> External IP',
+        truth: 'QUARANTINE'
+      },
+      2: {
+        name: 'Lab Door Badge Auth',
+        perms: 'Badge ID Only (Least Priv)',
+        flow: 'TLS 1.3 -> Local Controller',
+        truth: 'SAFE'
+      },
+      3: {
+        name: 'Smart Climate Node',
+        perms: 'Room Cam + Audio Stream',
+        flow: 'Unencrypted Public Bucket',
+        truth: 'QUARANTINE'
+      },
+      4: {
+        name: 'Biometric Pulse Guard',
+        perms: 'Local BPM Only',
+        flow: 'AES-256 Local Vault',
+        truth: 'SAFE'
+      }
+    };
+
+    const PASSPHRASES = [
+      { text: 'admin123', strength: 'CRITICAL WEAK', ok: false },
+      { text: 'Spring2026!', strength: 'MODERATE (Predictable)', ok: false },
+      { text: 'Q7!vK9#pL2$xR8@m', strength: 'STRONG (16-Char High Entropy)', ok: true }
+    ];
+
+    // =========================================================================
+    // 4. HUD, FEEDBACK & HINT SYSTEM
+    // =========================================================================
+    let toastTimer = null;
+    let lastFeedbackMsg = 'Welcome to Aegis Facility. Investigate Sector 1.';
+
+    function showFeedback(msg, type = 'info', duration = 4200) {
+      lastFeedbackMsg = msg;
+      const el = document.getElementById('feedback-toast');
+      if (el) {
+        el.textContent = msg;
+        el.className = 'visible ' + type;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), duration);
+      }
+      if (CanvasScreens['vr-hud-screen']) CanvasScreens['vr-hud-screen'].redraw();
+    }
+
+    function getCurrentObjectiveText() {
+      if (GameState.escaped) return 'Facility restored! Proceed or review takeaways.';
+      if (GameState.currentLevel === 1) {
+        if (!GameState.l1.allVerified) {
+          return 'Sector 1: Pick up the Forensic Keycard, insert it at the Console, and classify all 4 Holograms (Genuine vs Deepfake).';
+        }
+        if (!GameState.l1.solved) {
+          return 'Sector 1: Enter verified code 729 on the Door Keypad to unlock Sector 2.';
+        }
+        return 'Sector 1 Complete! Walk through the open door into Sector 2.';
+      }
+      if (GameState.currentLevel === 2) {
+        if (!GameState.l2.solved) {
+          return 'Sector 2: Audit all 4 Data Terminals, insert the 2FA Token, enable Encryption & Strong Passphrase, and set Binary Mask 1011 (11).';
+        }
+        return 'Sector 2 Complete! Walk through the open door into Sector 3.';
+      }
+      if (GameState.currentLevel === 3) {
+        if (!GameState.l3.solved) {
+          return 'Sector 3: Avoid robot cones! Solve West Logic Gate (A=1, B=1, AND), balance East Power (<=30A + Safety Bus), and insert Fuse.';
+        }
+        return 'Sector 3 Complete! Walk through the open door into Sector 4 (AI Core).';
+      }
+      if (GameState.currentLevel === 4) {
+        if (!GameState.l4.stage1Solved) return 'Sector 4 (Stage 1/3): Remove Bias Proxy (0%) and balance Safety + Evidence = 100% on the West Bias Pylon.';
+        if (!GameState.l4.stage2Solved) return 'Sector 4 (Stage 2/3): Enter AUTH_SEED + PRIVACY_KEY and OVERSIGHT_GATE on the East Synthesis Console.';
+        if (!GameState.l4.stage3Solved) return 'Sector 4 (Stage 3/3): Pull the 3 Human Oversight Levers around the Core in order: 1 -> 2 -> 3.';
+        return 'AI Core Restored! Walk through the Final Escape Door to escape!';
+      }
+      return '';
+    }
+
+    function updateHUD() {
+      const lvlTitles = {
+        1: 'SECTOR 1 / 4 — DEEPFAKE INVESTIGATION',
+        2: 'SECTOR 2 / 4 — DATA PRIVACY LABORATORY',
+        3: 'SECTOR 3 / 4 — ROGUE ROBOT FACTORY',
+        4: 'SECTOR 4 / 4 — AI CONTROL CORE'
+      };
+      const lvlEl = document.getElementById('hud-level');
+      const objEl = document.getElementById('hud-objective');
+      const pObjEl = document.getElementById('pause-objective-text');
+      const objText = getCurrentObjectiveText();
+
+      if (lvlEl) lvlEl.textContent = lvlTitles[GameState.currentLevel] || '';
+      if (objEl) objEl.textContent = objText;
+      if (pObjEl) pObjEl.textContent = objText;
+
+      // Progress calculation (8 milestones across 4 levels)
+      let pts = 0;
+      if (GameState.l1.allVerified) pts += 1;
+      if (GameState.l1.solved) pts += 1;
+      if (Object.values(GameState.l2.terminals).every((v, i) => v === L2_APPS[i + 1].truth)) pts += 1;
+      if (GameState.l2.solved) pts += 1;
+      if (GameState.l3.logicSolved) pts += 1;
+      if (GameState.l3.solved) pts += 1;
+      if (GameState.l4.stage1Solved && GameState.l4.stage2Solved) pts += 1;
+      if (GameState.l4.solved) pts += 1;
+      const pct = Math.round((pts / 8) * 100);
+      const fill = document.getElementById('hud-progress-fill');
+      const lbl = document.getElementById('hud-progress-label');
+      if (fill) fill.style.width = pct + '%';
+      if (lbl) lbl.textContent = `Overall Progress: ${pct}% (${pts}/8 Milestones)`;
+
+      // Clues
+      const clueBox = document.getElementById('hud-clues');
+      if (clueBox) {
+        clueBox.innerHTML = '';
+        if (GameState.clues.authSeed !== null) {
+          clueBox.innerHTML += `<span class="clue-chip">AUTH_SEED=${GameState.clues.authSeed}</span>`;
+        }
+        if (GameState.clues.privacyKey !== null) {
+          clueBox.innerHTML += `<span class="clue-chip">PRIVACY_KEY=${GameState.clues.privacyKey}</span>`;
+        }
+        if (GameState.clues.oversightGate !== null) {
+          clueBox.innerHTML += `<span class="clue-chip">GATE=${GameState.clues.oversightGate}</span>`;
+        }
+      }
+
+      // Held item
+      const itemNames = {
+        keycard: 'Forensic Keycard (Level 1)',
+        token2fa: 'Hardware 2FA Token (Level 2)',
+        fuse: 'Diagnostic Override Fuse (Level 3)'
+      };
+      const heldEl = document.getElementById('hud-held-item');
+      if (heldEl) heldEl.textContent = GameState.heldItem ? itemNames[GameState.heldItem] : 'None';
+
+      updateHeldVisuals();
+      if (CanvasScreens['vr-hud-screen']) CanvasScreens['vr-hud-screen'].redraw();
+    }
+
+    function updateHeldVisuals() {
+      const desktopAnchor = document.getElementById('desktop-hand-anchor');
+      const vrAnchor = document.getElementById('vr-hand-anchor');
+      [desktopAnchor, vrAnchor].forEach((anchor) => {
+        if (!anchor) return;
+        while (anchor.firstChild) anchor.removeChild(anchor.firstChild);
+        if (!GameState.heldItem) return;
+        const box = document.createElement('a-box');
+        if (GameState.heldItem === 'keycard') {
+          box.setAttribute('width', '0.12'); box.setAttribute('height', '0.08'); box.setAttribute('depth', '0.01');
+          box.setAttribute('material', 'color: #00f0ff; emissive: #0284c7');
+        } else if (GameState.heldItem === 'token2fa') {
+          box.setAttribute('width', '0.07'); box.setAttribute('height', '0.12'); box.setAttribute('depth', '0.025');
+          box.setAttribute('material', 'color: #10b981; emissive: #065f46');
+        } else if (GameState.heldItem === 'fuse') {
+          box.setAttribute('width', '0.06'); box.setAttribute('height', '0.16'); box.setAttribute('depth', '0.06');
+          box.setAttribute('material', 'color: #f59e0b; emissive: #b45309');
+        }
+        anchor.appendChild(box);
+      });
+    }
+
+    function triggerHint() {
+      GameState.hintsUsed++;
+      AudioEngine.click();
+      let hint = '';
+      if (GameState.currentLevel === 1) {
+        if (!GameState.l1.keycardInserted) {
+          hint = 'HINT: Grab the glowing cyan Forensic Keycard on the central desk, then click the Keycard Slot on the Central Console.';
+        } else if (!GameState.l1.allVerified) {
+          hint = 'HINT: Screens 1 & 3 show deepfake clues (0 blinks, +140ms lag, impossible date 2029-02-30). Screens 2 & 4 are GENUINE!';
+        } else {
+          hint = 'HINT: Enter code 729 on the Exit Door Keypad (Digit 7 from Log-02 + Tail 29 from Cam-04).';
+        }
+      } else if (GameState.currentLevel === 2) {
+        const termDone = Object.values(GameState.l2.terminals).every((v, i) => v === L2_APPS[i + 1].truth);
+        if (!termDone) {
+          hint = 'HINT: Quarantine apps sending unencrypted data or over-requesting permissions (Flashlight Pro & Smart Climate). Verify Safe apps (Badge & Pulse Guard).';
+        } else if (!GameState.l2.tokenInserted) {
+          hint = 'HINT: Pick up the green 2FA Hardware Token on the side workbench and click the Firewall 2FA Slot.';
+        } else {
+          hint = 'HINT: Enable AES-256 & Least Privilege, cycle Passphrase to the 16-char code, and set Binary Bits to 8=1, 4=0, 2=1, 1=1 (1011 = 11).';
+        }
+      } else if (GameState.currentLevel === 3) {
+        if (!GameState.l3.logicSolved) {
+          hint = 'HINT: Hide behind crates to reach the West Logic Board. Set A=1, B=1, and Gate=AND so SAFE_STOP=1 without Overload.';
+        } else if (!GameState.l3.powerSolved) {
+          hint = 'HINT: At the East Power Panel, turn OFF the 20A Welder, keep 15A Conveyor ON, and turn ON 10A Safety Bus (25A <= 30A).';
+        } else {
+          hint = 'HINT: Pick up the amber Override Fuse in the NE alcove and insert it into the Central Override Pedestal.';
+        }
+      } else if (GameState.currentLevel === 4) {
+        if (!GameState.l4.stage1Solved) {
+          hint = 'HINT: On the West Bias Pylon, drop Bias Proxy to 0%, and raise Safety Score + Evidence Score to 50% each (Total 100%).';
+        } else if (!GameState.l4.stage2Solved) {
+          hint = 'HINT: AUTH_SEED (7) + PRIVACY_KEY (11) = 18. Select OVERSIGHT_GATE = AND, then click Authenticate.';
+        } else {
+          hint = 'HINT: Pull the 3 Human Oversight Levers around the AI Core in exact order: 1 (Transparency) -> 2 (Accountability) -> 3 (Human Control).';
+        }
+      }
+      showFeedback(hint, 'hint', 6500);
+    }
+
+    // =========================================================================
+    // 5. COLLISION BOUNDARIES & LEVEL TRIGGERS
+    // =========================================================================
+    function isPositionWalkable(x, z) {
+      // Room 1: x [-6.3, 6.3], z [-13.3, -0.7]
+      if (x >= -6.3 && x <= 6.3 && z >= -13.3 && z <= -0.7) {
+        // Desk collision around (0, -6.8)
+        if (Math.abs(x) < 1.3 && z > -7.8 && z < -5.8) return false;
+        return true;
+      }
+      // Corridor 1->2 (requires l1.solved)
+      if (GameState.l1.solved && x >= -1.5 && x <= 1.5 && z >= -18.8 && z <= -13.0) return true;
+
+      // Room 2: x [-7.3, 7.3], z [-33.3, -18.5]
+      if (GameState.l1.solved && x >= -7.3 && x <= 7.3 && z >= -33.3 && z <= -18.5) {
+        // Central Firewall Pillar
+        if (Math.abs(x) < 1.2 && z > -27.2 && z < -24.8) return false;
+        return true;
+      }
+      // Corridor 2->3 (requires l2.solved)
+      if (GameState.l2.solved && x >= -1.5 && x <= 1.5 && z >= -38.8 && z <= -33.0) return true;
+
+      // Room 3: x [-9.2, 9.2], z [-57.3, -38.5]
+      if (GameState.l2.solved && x >= -9.2 && x <= 9.2 && z >= -57.3 && z <= -38.5) {
+        // Protective Crate Clusters (solid cover obstacles!)
+        const crates = [
+          { x: -3.2, z: -43.5, rx: 1.0, rz: 1.0 },
+          { x: -3.2, z: -50.5, rx: 1.0, rz: 1.0 },
+          { x: 2.0,  z: -46.5, rx: 1.0, rz: 1.0 },
+          { x: 0.0,  z: -49.0, rx: 0.9, rz: 0.9 } // Central Override Pedestal
+        ];
+        for (const c of crates) {
+          if (Math.abs(x - c.x) < c.rx && Math.abs(z - c.z) < c.rz) return false;
+        }
+        return true;
+      }
+      // Corridor 3->4 (requires l3.solved)
+      if (GameState.l3.solved && x >= -1.5 && x <= 1.5 && z >= -62.8 && z <= -57.0) return true;
+
+      // Room 4: x [-9.2, 9.2], z [-81.3, -62.5]
+      if (GameState.l3.solved && x >= -9.2 && x <= 9.2 && z >= -81.3 && z <= -62.5) {
+        // Central AI Core Base
+        if (Math.hypot(x - 0, z - (-72)) < 2.2) return false;
+        return true;
+      }
+      // Escape Zone (requires l4.solved)
+      if (GameState.l4.solved && x >= -2.2 && x <= 2.2 && z >= -88.0 && z <= -81.0) return true;
+
+      return false;
+    }
+
+    function checkRoomProgressByPosition(z) {
+      if (z < -16.5 && GameState.currentLevel < 2) {
+        GameState.currentLevel = 2;
+        AudioEngine.speak('Entering Sector Two. Data Privacy Laboratory.');
+        showFeedback('Entered Sector 2: Data Privacy Laboratory', 'success');
+        updateHUD();
+      } else if (z < -36.5 && GameState.currentLevel < 3) {
+        GameState.currentLevel = 3;
+        AudioEngine.speak('Warning. Entering Sector Three. Rogue Robot Factory.');
+        showFeedback('Entered Sector 3: Rogue Robot Factory — Watch for patrol cones!', 'hint', 5000);
+        updateHUD();
+      } else if (z < -60.5 && GameState.currentLevel < 4) {
+        GameState.currentLevel = 4;
+        AudioEngine.speak('Entering Sector Four. Aegis Omega Control Core.');
+        showFeedback('Entered Sector 4: AI Control Core — Complete all 3 Restoration Stages!', 'hint', 5000);
+        updateHUD();
+      } else if (z < -83.5 && GameState.l4.solved && !GameState.escaped) {
+        triggerVictory();
+      }
+    }
+
+    // =========================================================================
+    // 6. A-FRAME CUSTOM COMPONENTS (LOCOMOTION, VR CONTROLLERS, ROBOTS)
+    // =========================================================================
+    const Keys = {};
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      Keys[k] = true;
+      if (!GameState.started) return;
+      if (k === 'h') triggerHint();
+      if (k === 'm') AudioEngine.setMuted(!AudioEngine.muted);
+      if (k === 'p' || k === 'escape') togglePause();
+      if (k === 'r') unstickPlayer();
+      if (k === 'e') interactWithCenterRay();
+    });
+    window.addEventListener('keyup', (e) => { Keys[e.key.toLowerCase()] = false; });
+
+    function unstickPlayer() {
+      const rig = document.getElementById('player-rig');
+      if (!rig) return;
+      const spawns = { 1: '0 0 -1.5', 2: '0 0 -19.5', 3: '0 0 -39.5', 4: '0 0 -63.5' };
+      rig.setAttribute('position', spawns[GameState.currentLevel] || '0 0 -1.5');
+      showFeedback('Repositioned to current sector entrance.', 'info');
+    }
+
+    function interactWithCenterRay() {
+      const cam = document.getElementById('player-camera');
+      if (!cam) return;
+      const ray = new THREE.Raycaster();
+      const dir = new THREE.Vector3();
+      const pos = new THREE.Vector3();
+      cam.object3D.getWorldPosition(pos);
+      cam.object3D.getWorldDirection(dir);
+      dir.negate();
+      ray.set(pos, dir);
+      const targets = Array.from(document.querySelectorAll('.interactable'))
+        .map(el => el.object3D)
+        .filter(Boolean);
+      const hits = ray.intersectObjects(targets, true);
+      if (hits.length > 0 && hits[0].distance < 12) {
+        let obj = hits[0].object;
+        while (obj && (!obj.el || !obj.el.classList.contains('interactable'))) {
+          obj = obj.parent;
+        }
+        if (obj && obj.el) handleInteract(obj.el);
+      }
+    }
+
+    AFRAME.registerComponent('player-locomotion', {
+      init() {
+        this.vrStick = { x: 0, y: 0 };
+        this.moveVec = new THREE.Vector3();
+        this.camDir = new THREE.Vector3();
+        this.rightDir = new THREE.Vector3();
+      },
+      tick(time, delta) {
+        if (!GameState.started || GameState.paused || GameState.escaped) return;
+        const dt = Math.min(delta / 1000, 0.05);
+        const speed = 4.2;
+
+        let forward = 0;
+        let strafe = 0;
+        if (Keys['w'] || Keys['arrowup']) forward += 1;
+        if (Keys['s'] || Keys['arrowdown']) forward -= 1;
+        if (Keys['d'] || Keys['arrowright']) strafe += 1;
+        if (Keys['a'] || Keys['arrowleft']) strafe -= 1;
+
+        // Add VR Left Thumbstick input
+        if (Math.abs(this.vrStick.y) > 0.15) forward -= this.vrStick.y;
+        if (Math.abs(this.vrStick.x) > 0.15) strafe += this.vrStick.x;
+
+        if (forward === 0 && strafe === 0) return;
+
+        const cam = document.getElementById('player-camera');
+        if (!cam) return;
+        cam.object3D.getWorldDirection(this.camDir);
+        this.camDir.negate();
+        this.camDir.y = 0;
+        if (this.camDir.lengthSq() < 0.0001) this.camDir.set(0, 0, -1);
+        this.camDir.normalize();
+
+        this.rightDir.crossVectors(this.camDir, new THREE.Vector3(0, 1, 0)).normalize();
+
+        this.moveVec.set(0, 0, 0);
+        this.moveVec.addScaledVector(this.camDir, forward);
+        this.moveVec.addScaledVector(this.rightDir, strafe);
+        if (this.moveVec.length() > 1) this.moveVec.normalize();
+        this.moveVec.multiplyScalar(speed * dt);
+
+        const pos = this.el.object3D.position;
+        const nx = pos.x + this.moveVec.x;
+        const nz = pos.z + this.moveVec.z;
+
+        // Axis-separated slide collision
+        if (isPositionWalkable(nx, pos.z)) pos.x = nx;
+        if (isPositionWalkable(pos.x, nz)) pos.z = nz;
+
+        checkRoomProgressByPosition(pos.z);
+      }
+    });
+
+    AFRAME.registerComponent('vr-controller-handler', {
+      schema: { hand: { type: 'string', default: 'right' } },
+      init() {
+        this.snapCooldown = 0;
+        this.intersected = null;
+
+        this.el.addEventListener('raycaster-intersection', (evt) => {
+          if (evt.detail.els && evt.detail.els.length > 0) {
+            const target = evt.detail.els[0];
+            if (this.intersected && this.intersected !== target) {
+              setHoverHighlight(this.intersected, false);
+            }
+            this.intersected = target;
+            setHoverHighlight(target, true);
+          }
+        });
+        this.el.addEventListener('raycaster-intersection-cleared', () => {
+          if (this.intersected) setHoverHighlight(this.intersected, false);
+          this.intersected = null;
+        });
+
+        const triggerAction = () => {
+          if (!GameState.started || GameState.paused) return;
+          if (this.intersected) handleInteract(this.intersected);
+        };
+
+        this.el.addEventListener('triggerdown', triggerAction);
+        this.el.addEventListener('gripdown', triggerAction);
+
+        // X / A buttons for quick VR Hint
+        this.el.addEventListener('xbuttondown', () => triggerHint());
+        this.el.addEventListener('ybuttondown', () => AudioEngine.setMuted(!AudioEngine.muted));
+
+        this.el.addEventListener('thumbstickmoved', (evt) => {
+          const rig = document.getElementById('player-rig');
+          if (!rig) return;
+          if (this.data.hand === 'left') {
+            const comp = rig.components['player-locomotion'];
+            if (comp) {
+              comp.vrStick.x = evt.detail.x;
+              comp.vrStick.y = evt.detail.y;
+            }
+          } else {
+            const now = performance.now();
+            if (Math.abs(evt.detail.x) > 0.68 && now > this.snapCooldown) {
+              const rot = rig.getAttribute('rotation');
+              const deltaYaw = evt.detail.x > 0 ? -35 : 35;
+              rig.setAttribute('rotation', { x: rot.x, y: rot.y + deltaYaw, z: rot.z });
+              this.snapCooldown = now + 260;
+            }
+          }
+        });
+      }
+    });
+
+    AFRAME.registerComponent('patrol-robot', {
+      schema: {
+        id: { type: 'string' },
+        startX: { type: 'number' },
+        endX: { type: 'number' },
+        startZ: { type: 'number' },
+        endZ: { type: 'number' },
+        speed: { type: 'number', default: 1.6 },
+        coneRange: { type: 'number', default: 3.3 }
+      },
+      init() {
+        this.t = Math.random();
+        this.dir = 1;
+        this.active = true;
+        this.alertCooldown = 0;
+      },
+      tick(time, delta) {
+        if (!GameState.started || GameState.paused) return;
+        const dt = Math.min(delta / 1000, 0.05);
+
+        // Check if safely deactivated by Level 3 puzzles
+        const id = this.data.id;
+        if ((id === 'R01' || id === 'R03') && GameState.l3.logicSolved) this.active = false;
+        if (id === 'R02' && GameState.l3.solved) this.active = false;
+
+        const body = this.el.querySelector('.robot-chassis');
+        const eye = this.el.querySelector('.robot-eye');
+        const cone = this.el.querySelector('.robot-cone');
+
+        if (!this.active) {
+          if (eye) eye.setAttribute('material', 'color: #10b981; emissive: #10b981');
+          if (cone) cone.setAttribute('visible', false);
+          return;
+        }
+
+        // Patrol interpolation
+        this.t += this.dir * this.data.speed * dt * 0.22;
+        if (this.t >= 1) { this.t = 1; this.dir = -1; }
+        if (this.t <= 0) { this.t = 0; this.dir = 1; }
+
+        const px = this.data.startX + (this.data.endX - this.data.startX) * this.t;
+        const pz = this.data.startZ + (this.data.endZ - this.data.startZ) * this.t;
+        this.el.object3D.position.set(px, 0, pz);
+
+        // Face direction of movement
+        const dx = (this.data.endX - this.data.startX) * this.dir;
+        const dz = (this.data.endZ - this.data.startZ) * this.dir;
+        const yaw = Math.atan2(dx, dz);
+        this.el.object3D.rotation.y = yaw;
+        if (body) body.object3D.position.y = 0.95 + Math.sin(time * 0.005) * 0.07;
+
+        // Player Detection Check (only in Sector 3 active zone, excluding safe entrance z > -40.8)
+        if (GameState.currentLevel === 3 && !GameState.l3.solved) {
+          const rig = document.getElementById('player-rig');
+          if (!rig) return;
+          const pPos = rig.object3D.position;
+          if (pPos.z < -40.8 && pPos.z > -57.5) {
+            const dist = Math.hypot(pPos.x - px, pPos.z - pz);
+            if (dist < this.data.coneRange && time > this.alertCooldown) {
+              this.alertCooldown = time + 1800;
+              AudioEngine.alert();
+              showFeedback(`DETECTED by Rogue Unit ${id}! Reset to Sector 3 entrance. Use crates & disable substations!`, 'error', 4200);
+              rig.setAttribute('position', '0 0 -39.5');
+            }
+          }
+        }
+      }
+    });
+
+    // =========================================================================
+    // 7. BUILD DYNAMIC CANVAS SCREENS
+    // =========================================================================
+    function initCanvasScreens() {
+      // VR Wrist HUD Screen
+      registerDynamicPlane('vr-hud-screen', 512, 320, (ctx, w, h) => {
+        ctx.fillStyle = '#071124';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = 'bold 20px monospace';
+        ctx.fillText(`SECTOR ${GameState.currentLevel} / 4  |  HELD: ${GameState.heldItem || 'NONE'}`, 16, 34);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '18px sans-serif';
+        wrapText(ctx, getCurrentObjectiveText(), 16, 72, w - 32, 24);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 16px sans-serif';
+        wrapText(ctx, 'STATUS: ' + lastFeedbackMsg, 16, 175, w - 32, 22);
+
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = '15px monospace';
+        const c1 = GameState.clues.authSeed ?? '?';
+        const c2 = GameState.clues.privacyKey ?? '?';
+        const c3 = GameState.clues.oversightGate ?? '?';
+        ctx.fillText(`CLUES: SEED=${c1} | KEY=${c2} | GATE=${c3}`, 16, h - 22);
+      });
+
+      // Level 1: 4 Hologram Media Screens
+      [1, 2, 3, 4].forEach((idx) => {
+        const m = L1_MEDIA[idx];
+        registerDynamicPlane(`l1-screen-${idx}`, 512, 340, (ctx, w, h) => {
+          ctx.fillStyle = '#061224';
+          ctx.fillRect(0, 0, w, h);
+          const pick = GameState.l1.classifications[idx];
+          const border = pick === 'GENUINE' ? '#10b981' : (pick === 'DEEPFAKE' ? '#ef4444' : '#00f0ff');
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 6;
+          ctx.strokeRect(4, 4, w - 8, h - 8);
+
+          // Header
+          ctx.fillStyle = '#0f2744';
+          ctx.fillRect(10, 10, w - 20, 44);
+          ctx.fillStyle = '#00f0ff';
+          ctx.font = 'bold 21px monospace';
+          ctx.fillText(m.title, 20, 40);
+
+          // Stylized Hologram Avatar Silhouette
+          ctx.fillStyle = '#0c2340';
+          ctx.fillRect(20, 68, 120, 140);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(20, 68, 120, 140);
+          ctx.fillStyle = idx % 2 === 1 ? '#f43f5e' : '#34d399';
+          ctx.beginPath(); ctx.arc(80, 118, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(80, 185, 40, Math.PI, 0); ctx.fill();
+
+          // Waveform bar
+          ctx.fillStyle = '#38bdf8';
+          for (let b = 0; b < 10; b++) {
+            const bh = 8 + ((idx * 7 + b * 11) % 24);
+            ctx.fillRect(26 + b * 11, 204 - bh, 7, bh);
+          }
+
+          // Telemetry Data
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 17px sans-serif';
+          ctx.fillText(m.claim, 154, 88);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '15px monospace';
+          ctx.fillText('• ' + m.blink, 154, 122);
+          ctx.fillText('• ' + m.sync, 154, 148);
+          ctx.fillText('• ' + m.shadow, 154, 174);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('• ' + m.sig, 154, 202);
+
+          // Classification Status Footer
+          ctx.fillStyle = pick ? (pick === 'GENUINE' ? '#064e3b' : '#7f1d1d') : '#1e293b';
+          ctx.fillRect(20, 232, w - 40, 82);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 22px monospace';
+          ctx.fillText(`TAGGED AS: ${pick || 'UNVERIFIED'}`, 36, 268);
+          ctx.font = '15px sans-serif';
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillText('Use buttons below screen to tag GENUINE or DEEPFAKE', 36, 296);
+        });
+      });
+
+      // Level 1: Central Forensic Console
+      registerDynamicPlane('l1-console-screen', 512, 320, (ctx, w, h) => {
+        ctx.fillStyle = '#071426';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = GameState.l1.allVerified ? '#10b981' : '#00f0ff';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText('FORENSIC VERIFICATION CONSOLE', 22, 38);
+
+        ctx.fillStyle = GameState.l1.keycardInserted ? '#34d399' : '#fbbf24';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(`1. KEYCARD READER: ${GameState.l1.keycardInserted ? 'INSERTED [OK]' : 'EMPTY - INSERT CARD'}`, 22, 78);
+
+        let correctCount = 0;
+        [1, 2, 3, 4].forEach((i) => {
+          if (GameState.l1.classifications[i] === L1_MEDIA[i].truth) correctCount++;
+        });
+        ctx.fillStyle = correctCount === 4 ? '#34d399' : '#e2e8f0';
+        ctx.fillText(`2. MEDIA AUDIT: ${correctCount} / 4 ACCURATELY TAGGED`, 22, 114);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '15px sans-serif';
+        ctx.fillText('Genuine feeds reveal trusted badge & corridor tail digits.', 22, 146);
+
+        if (GameState.l1.allVerified) {
+          ctx.fillStyle = '#064e3b';
+          ctx.fillRect(22, 175, w - 44, 115);
+          ctx.fillStyle = '#a7f3d0';
+          ctx.font = 'bold 28px monospace';
+          ctx.fillText('DOOR ACCESS CODE: 7 2 9', 48, 224);
+          ctx.font = '17px monospace';
+          ctx.fillText('CLUE STORED: AUTH_SEED = 7', 48, 262);
+        } else {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(22, 175, w - 44, 115);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 20px monospace';
+          ctx.fillText('CODE LOCKED — COMPLETE STEPS 1 & 2', 44, 238);
+        }
+      });
+
+      // Level 1: Door Keypad Screen
+      registerDynamicPlane('l1-keypad-screen', 320, 140, (ctx, w, h) => {
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = GameState.l1.solved ? '#10b981' : '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(3, 3, w - 6, h - 6);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText('SECTOR 1 EXIT KEYPAD', 22, 34);
+        const disp = GameState.l1.keypadInput.padEnd(3, '_').split('').join(' ');
+        ctx.fillStyle = GameState.l1.solved ? '#34d399' : '#f8fafc';
+        ctx.font = 'bold 42px monospace';
+        ctx.fillText(GameState.l1.solved ? 'UNLOCKED' : disp, 48, 98);
+      });
+
+      // Level 2: 4 Data Privacy Terminals
+      [1, 2, 3, 4].forEach((idx) => {
+        const app = L2_APPS[idx];
+        registerDynamicPlane(`l2-term-${idx}`, 480, 300, (ctx, w, h) => {
+          ctx.fillStyle = '#100c1f';
+          ctx.fillRect(0, 0, w, h);
+          const pick = GameState.l2.terminals[idx];
+          ctx.strokeStyle = pick === app.truth ? '#10b981' : '#a855f7';
+          ctx.lineWidth = 5;
+          ctx.strokeRect(4, 4, w - 8, h - 8);
+
+          ctx.fillStyle = '#c084fc';
+          ctx.font = 'bold 22px monospace';
+          ctx.fillText(`NODE 0${idx}: ${app.name}`, 20, 40);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '18px sans-serif';
+          ctx.fillText('Permissions: ' + app.perms, 20, 92);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText('Data Flow: ' + app.flow, 20, 128);
+
+          ctx.fillStyle = pick ? '#0f172a' : '#1e1b4b';
+          ctx.fillRect(20, 170, w - 40, 96);
+          ctx.fillStyle = pick === app.truth ? '#34d399' : '#e2e8f0';
+          ctx.font = 'bold 21px monospace';
+          ctx.fillText(`ACTION: ${pick || 'PENDING AUDIT'}`, 34, 212);
+          ctx.font = '14px sans-serif';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText('Choose QUARANTINE (unsafe) or VERIFY SAFE below', 34, 244);
+        });
+      });
+
+      // Level 2: Firewall Console Screen
+      registerDynamicPlane('l2-firewall-screen', 560, 360, (ctx, w, h) => {
+        ctx.fillStyle = '#091120';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = GameState.l2.solved ? '#10b981' : '#f59e0b';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText('PRIVACY SHIELD & FIREWALL CONSOLE', 20, 38);
+
+        const termCorrect = Object.values(GameState.l2.terminals).every((v, i) => v === L2_APPS[i + 1].truth);
+        const pass = PASSPHRASES[GameState.l2.passphraseIdx];
+        const b = GameState.l2.bits;
+        const decVal = b[0] * 8 + b[1] * 4 + b[2] * 2 + b[3] * 1;
+        const binStr = b.join('');
+
+        ctx.font = '17px monospace';
+        ctx.fillStyle = termCorrect ? '#34d399' : '#f8fafc';
+        ctx.fillText(`[${termCorrect ? 'OK' : '..'}] 1. Data Terminals Audited`, 20, 78);
+
+        ctx.fillStyle = GameState.l2.tokenInserted ? '#34d399' : '#f8fafc';
+        ctx.fillText(`[${GameState.l2.tokenInserted ? 'OK' : '..'}] 2. 2FA Hardware Token: ${GameState.l2.tokenInserted ? 'ACTIVE' : 'EMPTY'}`, 20, 110);
+
+        ctx.fillStyle = (GameState.l2.encryptionOn && GameState.l2.leastPrivOn) ? '#34d399' : '#f8fafc';
+        ctx.fillText(`[${GameState.l2.encryptionOn ? 'ON' : 'OFF'}] AES-256   [${GameState.l2.leastPrivOn ? 'ON' : 'OFF'}] Least Privilege`, 20, 142);
+
+        ctx.fillStyle = pass.ok ? '#34d399' : '#fca5a5';
+        ctx.fillText(`Passphrase: ${pass.text} (${pass.strength})`, 20, 178);
+
+        ctx.fillStyle = decVal === 11 ? '#34d399' : '#fde047';
+        ctx.fillText(`Binary Port Mask Target: 1011 (Decimal 11)`, 20, 222);
+        ctx.font = 'bold 24px monospace';
+        ctx.fillText(`Current Mask: ${binStr} = ${decVal}`, 20, 258);
+
+        ctx.fillStyle = GameState.l2.solved ? '#064e3b' : '#1e293b';
+        ctx.fillRect(20, 280, w - 40, 56);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px monospace';
+        ctx.fillText(GameState.l2.solved ? 'PRIVACY RESTORED! CLUE: PRIVACY_KEY = 11' : 'CONFIGURE ALL PROTECTIONS TO UNLOCK', 32, 315);
+      });
+
+      // Level 3: Factory Diagnostic Screen
+      registerDynamicPlane('l3-diag-screen', 512, 300, (ctx, w, h) => {
+        ctx.fillStyle = '#170d08';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = GameState.l3.solved ? '#10b981' : '#f97316';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        ctx.fillStyle = '#fb923c';
+        ctx.font = 'bold 21px monospace';
+        ctx.fillText('ROBOTICS OVERSIGHT DIAGNOSTIC', 20, 38);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '16px sans-serif';
+        ctx.fillText('FAULT: Watchdog disabled. Robots looping blindly!', 20, 72);
+
+        const r13 = GameState.l3.logicSolved ? 'SAFE SLEEP' : 'ROGUE PATROL';
+        const r2 = GameState.l3.solved ? 'SAFE SLEEP' : 'ROGUE PATROL';
+        ctx.font = 'bold 17px monospace';
+        ctx.fillStyle = GameState.l3.logicSolved ? '#34d399' : '#fca5a5';
+        ctx.fillText(`• Units R-01 & R-03: ${r13}`, 20, 114);
+        ctx.fillStyle = GameState.l3.solved ? '#34d399' : '#fca5a5';
+        ctx.fillText(`• Unit R-02 (Core):  ${r2}`, 20, 144);
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '15px sans-serif';
+        ctx.fillText('1. West Logic Board -> Output SAFE_STOP=1, OVERLOAD=0', 20, 192);
+        ctx.fillText('2. East Power Panel -> Balance load <= 30A + Safety Bus ON', 20, 220);
+        ctx.fillText('3. Grab NE Fuse -> Insert into Central Override Pedestal', 20, 248);
+      });
+
+      // Level 3: Logic Gate Board
+      registerDynamicPlane('l3-logic-screen', 512, 320, (ctx, w, h) => {
+        ctx.fillStyle = '#081322';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = GameState.l3.logicSolved ? '#10b981' : '#38bdf8';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        const a = GameState.l3.gateA;
+        const b = GameState.l3.gateB;
+        const g = GameState.l3.gateType;
+        let out = 0;
+        if (g === 'AND') out = (a & b);
+        if (g === 'OR') out = (a | b);
+        if (g === 'XOR') out = (a ^ b);
+        const overload = (a ^ b);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText('SUBSTATION A: BOOLEAN SAFETY GATE', 20, 38);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 24px monospace';
+        ctx.fillText(`INPUT A = ${a}     INPUT B = ${b}`, 28, 92);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(`SELECTED GATE: [ ${g} ]`, 28, 138);
+
+        ctx.fillStyle = out === 1 ? '#34d399' : '#94a3b8';
+        ctx.fillText(`SAFE_STOP = ${out}  (Need 1)`, 28, 190);
+
+        ctx.fillStyle = overload === 1 ? '#f87171' : '#34d399';
+        ctx.fillText(`CIRCUIT OVERLOAD (A XOR B) = ${overload}  (Need 0)`, 28, 228);
+
+        ctx.fillStyle = GameState.l3.logicSolved ? '#064e3b' : '#1e293b';
+        ctx.fillRect(20, 250, w - 40, 48);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(GameState.l3.logicSolved ? 'UNITS R-01 & R-03 SAFELY SLEEPING!' : 'REQUIRE: SAFE_STOP=1 AND OVERLOAD=0', 34, 280);
+      });
+
+      // Level 3: Power Load Panel
+      registerDynamicPlane('l3-power-screen', 512, 320, (ctx, w, h) => {
+        ctx.fillStyle = '#140f08';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = GameState.l3.powerSolved ? '#10b981' : '#f59e0b';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        const br = GameState.l3.breakers;
+        const amps = (br.welder ? 20 : 0) + (br.conveyor ? 15 : 0) + (br.safety ? 10 : 0);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 21px monospace';
+        ctx.fillText('SUBSTATION B: CIRCUIT LOAD (MAX 30A)', 20, 38);
+
+        ctx.font = 'bold 19px monospace';
+        ctx.fillStyle = br.welder ? '#f87171' : '#94a3b8';
+        ctx.fillText(`1. Rogue Welder (20A): ${br.welder ? 'ON' : 'OFF'}`, 24, 86);
+        ctx.fillStyle = br.conveyor ? '#34d399' : '#94a3b8';
+        ctx.fillText(`2. Conveyor Line (15A): ${br.conveyor ? 'ON' : 'OFF'}`, 24, 122);
+        ctx.fillStyle = br.safety ? '#34d399' : '#fca5a5';
+        ctx.fillText(`3. Safety Control Bus (10A): ${br.safety ? 'ON' : 'OFF'}`, 24, 158);
+
+        ctx.fillStyle = amps <= 30 ? '#34d399' : '#ef4444';
+        ctx.font = 'bold 24px monospace';
+        ctx.fillText(`TOTAL LOAD: ${amps}A / 30A`, 24, 212);
+
+        ctx.fillStyle = GameState.l3.powerSolved ? '#064e3b' : '#1e293b';
+        ctx.fillRect(20, 240, w - 40, 54);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(GameState.l3.powerSolved ? 'POWER BALANCED! INSERT FUSE AT PEDESTAL' : 'NEED: LOAD <= 30A AND SAFETY BUS ON', 32, 274);
+      });
+
+      // Level 4: Bias Audit Pylon
+      registerDynamicPlane('l4-bias-screen', 512, 320, (ctx, w, h) => {
+        ctx.fillStyle = '#15081e';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = GameState.l4.stage1Solved ? '#10b981' : '#a855f7';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        ctx.fillStyle = '#d8b4fe';
+        ctx.font = 'bold 21px monospace';
+        ctx.fillText('STAGE 1: ALGORITHMIC BIAS AUDIT', 20, 38);
+
+        const total = GameState.l4.biasProxy + GameState.l4.safetyScore + GameState.l4.evidenceScore;
+        ctx.font = 'bold 19px monospace';
+        ctx.fillStyle = GameState.l4.biasProxy === 0 ? '#34d399' : '#f87171';
+        ctx.fillText(`Bias Proxy Weight:   ${GameState.l4.biasProxy}%  (Need 0%)`, 24, 90);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(`Safety Metric:       ${GameState.l4.safetyScore}%`, 24, 130);
+        ctx.fillText(`Verified Evidence:   ${GameState.l4.evidenceScore}%`, 24, 170);
+
+        ctx.fillStyle = total === 100 ? '#34d399' : '#fbbf24';
+        ctx.fillText(`Total Allocation:    ${total}% (Need 100%)`, 24, 214);
+
+        ctx.fillStyle = GameState.l4.stage1Solved ? '#064e3b' : '#1e293b';
+        ctx.fillRect(20, 242, w - 40, 52);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(GameState.l4.stage1Solved ? 'BIAS ELIMINATED — STAGE 1 VERIFIED' : 'SET BIAS=0%, SAFETY>=30%, EVIDENCE>=30%', 32, 275);
+      });
+
+      // Level 4: Master Synthesis Console
+      registerDynamicPlane('l4-master-screen', 512, 320, (ctx, w, h) => {
+        ctx.fillStyle = '#071422';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = GameState.l4.stage2Solved ? '#10b981' : '#00f0ff';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = 'bold 20px monospace';
+        ctx.fillText('STAGE 2: CROSS-SECTOR SYNTHESIS', 20, 36);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '15px monospace';
+        ctx.fillText(`Clues: AUTH_SEED=${GameState.clues.authSeed ?? '?'}  PRIVACY_KEY=${GameState.clues.privacyKey ?? '?'}  GATE=${GameState.clues.oversightGate ?? '?'}`, 20, 72);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 20px monospace';
+        ctx.fillText(`SUM (SEED + KEY) = [ ${GameState.l4.synthNumber} ]`, 24, 128);
+        ctx.fillText(`OVERSIGHT GATE   = [ ${GameState.l4.synthGate} ]`, 24, 172);
+
+        ctx.fillStyle = GameState.l4.stage2Solved ? '#064e3b' : '#1e293b';
+        ctx.fillRect(20, 224, w - 40, 68);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(GameState.l4.stage2Solved ? 'OVERRIDE AUTHENTICATED — PULL LEVERS 1-2-3' : 'ADJUST VALUES THEN CLICK AUTHENTICATE', 32, 265);
+      });
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    // =========================================================================
+    // 8. 3D WORLD BUILDER (4 INTERCONNECTED LEVELS + CORRIDORS + ESCAPE)
+    // =========================================================================
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, v);
+      }
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function addButton3D(parent, pos, width, height, color, label, action, extra = {}) {
+      const btn = el('a-box', {
+        class: 'interactable',
+        position: pos,
+        width: width,
+        height: height,
+        depth: 0.08,
+        material: `color: ${color}; emissive: ${color}; emissiveIntensity: 0.35`,
+        'data-action': action,
+        'data-label': label,
+        ...extra
+      }, parent);
+      el('a-text', {
+        value: label,
+        align: 'center',
+        position: '0 0 0.05',
+        width: width * 3.8,
+        color: '#ffffff'
+      }, btn);
+      return btn;
+    }
+
+    function addTeleportPad(parent, x, z, label) {
+      const pad = el('a-cylinder', {
+        class: 'interactable',
+        position: `${x} 0.02 ${z}`,
+        radius: 0.55,
+        height: 0.04,
+        material: 'color: #0284c7; emissive: #00f0ff; emissiveIntensity: 0.35; opacity: 0.72; transparent: true',
+        'data-action': 'teleport',
+        'data-tx': x,
+        'data-tz': z,
+        'data-label': `Teleport: ${label}`
+      }, parent);
+      el('a-ring', {
+        position: '0 0.025 0',
+        rotation: '-90 0 0',
+        'radius-inner': 0.42,
+        'radius-outer': 0.54,
+        material: 'color: #67e8f9; emissive: #00f0ff; shader: flat'
+      }, pad);
+    }
+
+    function buildRoomShell(root, opts) {
+      const { cx, cz, w, d, h, floorTex, wallTex, lightColor } = opts;
+      // Floor
+      const f = el('a-plane', {
+        position: `${cx} 0 ${cz}`,
+        rotation: '-90 0 0',
+        width: w,
+        height: d
+      }, root);
+      f.addEventListener('loaded', () => {
+        const m = f.getObject3D('mesh');
+        if (m) m.material = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.65, metalness: 0.25 });
+      });
+
+      // Ceiling
+      el('a-plane', {
+        position: `${cx} ${h} ${cz}`,
+        rotation: '90 0 0',
+        width: w,
+        height: d,
+        material: 'color: #060b16; roughness: 0.9'
+      }, root);
+
+      // Left & Right Walls
+      [-w / 2, w / 2].forEach((ox) => {
+        const wall = el('a-box', {
+          position: `${cx + ox} ${h / 2} ${cz}`,
+          width: 0.3,
+          height: h,
+          depth: d
+        }, root);
+        wall.addEventListener('loaded', () => {
+          const m = wall.getObject3D('mesh');
+          if (m) m.material = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.7, metalness: 0.3 });
+        });
+      });
+
+      // Overhead Room Point Light
+      el('a-entity', {
+        position: `${cx} ${h - 0.6} ${cz}`,
+        light: `type: point; color: ${lightColor}; intensity: 1.4; distance: 22; decay: 1.4`
+      }, root);
+    }
+
+    function buildBulkheadWallWithDoor(root, zPos, width, height, doorId, doorLabel, accentColor) {
+      const sideW = (width - 3.2) / 2;
+      el('a-box', {
+        position: `${-(1.6 + sideW / 2)} ${height / 2} ${zPos}`,
+        width: sideW, height, depth: 0.4,
+        material: 'color: #0f172a; metalness: 0.4; roughness: 0.6'
+      }, root);
+      el('a-box', {
+        position: `${(1.6 + sideW / 2)} ${height / 2} ${zPos}`,
+        width: sideW, height, depth: 0.4,
+        material: 'color: #0f172a; metalness: 0.4; roughness: 0.6'
+      }, root);
+      // Header above door
+      el('a-box', {
+        position: `0 ${height - 0.55} ${zPos}`,
+        width: 3.4, height: 1.1, depth: 0.45,
+        material: 'color: #1e293b; metalness: 0.5'
+      }, root);
+      el('a-text', {
+        value: doorLabel,
+        align: 'center',
+        position: `0 ${height - 0.55} ${zPos + 0.25}`,
+        width: 5.5,
+        color: accentColor
+      }, root);
+
+      // Sliding Blast Door
+      const door = el('a-box', {
+        id: doorId,
+        position: `0 1.7 ${zPos}`,
+        width: 3.1, height: 3.4, depth: 0.24,
+        material: `color: #1e293b; emissive: ${accentColor}; emissiveIntensity: 0.18; metalness: 0.6; roughness: 0.35`
+      }, root);
+      el('a-box', {
+        position: '0 0 0.14',
+        width: 0.22, height: 3.1, depth: 0.04,
+        material: `color: ${accentColor}; emissive: ${accentColor}; emissiveIntensity: 0.9`
+      }, door);
+    }
+
+    function buildCorridor(root, zStart, zEnd, accentColor) {
+      const len = Math.abs(zEnd - zStart);
+      const cz = (zStart + zEnd) / 2;
+      el('a-plane', { position: `0 0.01 ${cz}`, rotation: '-90 0 0', width: 3.4, height: len, material: 'color: #0b1325' }, root);
+      el('a-plane', { position: `0 3.6 ${cz}`, rotation: '90 0 0', width: 3.4, height: len, material: 'color: #070c18' }, root);
+      el('a-box', { position: `-1.8 1.8 ${cz}`, width: 0.25, height: 3.6, depth: len, material: 'color: #0f172a' }, root);
+      el('a-box', { position: `1.8 1.8 ${cz}`, width: 0.25, height: 3.6, depth: len, material: 'color: #0f172a' }, root);
+      // Glowing floor strip
+      el('a-box', { position: `0 0.02 ${cz}`, width: 0.25, height: 0.02, depth: len - 0.5, material: `color: ${accentColor}; emissive: ${accentColor}; emissiveIntensity: 0.8` }, root);
+    }
+
+    function buildWorld() {
+      const root = document.getElementById('world-root');
+      root.innerHTML = '';
+
+      const cyanFloor = createGridTexture('#0891b2', '#050b16', 10);
+      const amberFloor = createGridTexture('#7e22ce', '#080716', 10);
+      const indFloor = createGridTexture('#c2410c', '#100a07', 12);
+      const coreFloor = createGridTexture('#0284c7', '#050816', 12);
+      const cyanWall = createWallPanelTexture('#00f0ff');
+      const purpleWall = createWallPanelTexture('#a855f7');
+      const orangeWall = createWallPanelTexture('#f97316');
+      const coreWall = createWallPanelTexture('#ef4444');
+
+      // ================= LEVEL 1: DEEPFAKE INVESTIGATION ROOM =================
+      buildRoomShell(root, { cx: 0, cz: -7, w: 14, d: 14, h: 4.5, floorTex: cyanFloor, wallTex: cyanWall, lightColor: '#38bdf8' });
+      // Back wall behind spawn
+      el('a-box', { position: '0 2.25 0', width: 14, height: 4.5, depth: 0.3, material: 'color: #0b1222' }, root);
+      el('a-text', { value: 'SECTOR 1: DEEPFAKE INVESTIGATION ROOM', align: 'center', position: '0 3.7 -13.6', width: 9, color: '#00f0ff' }, root);
+
+      // 4 Hologram Evidence Stations
+      const l1Stations = [
+        { idx: 1, pos: '-4.8 1.9 -4.5', rot: '0 45 0' },
+        { idx: 2, pos: '-4.8 1.9 -10.0', rot: '0 45 0' },
+        { idx: 3, pos: '4.8 1.9 -4.5', rot: '0 -45 0' },
+        { idx: 4, pos: '4.8 1.9 -10.0', rot: '0 -45 0' }
+      ];
+      l1Stations.forEach((st) => {
+        const grp = el('a-entity', { position: st.pos, rotation: st.rot }, root);
+        const scr = el('a-plane', { width: 2.8, height: 1.85 }, grp);
+        bindCanvasToEntity(scr, `l1-screen-${st.idx}`);
+        addButton3D(grp, '-0.68 -1.2 0.05', 1.15, 0.36, '#10b981', 'GENUINE', 'l1-classify', { 'data-idx': st.idx, 'data-val': 'GENUINE' });
+        addButton3D(grp, '0.68 -1.2 0.05', 1.15, 0.36, '#ef4444', 'DEEPFAKE', 'l1-classify', { 'data-idx': st.idx, 'data-val': 'DEEPFAKE' });
+      });
+
+      // Central Forensic Desk & Collectible Keycard + Console
+      const l1Desk = el('a-entity', { position: '0 0 -6.8' }, root);
+      el('a-box', { position: '0 0.55 0', width: 2.2, height: 1.1, depth: 1.2, material: 'color: #1e293b; metalness: 0.5' }, l1Desk);
+      const l1ConScr = el('a-plane', { position: '0 1.95 -0.35', width: 2.6, height: 1.65 }, l1Desk);
+      bindCanvasToEntity(l1ConScr, 'l1-console-screen');
+
+      // Collectible Keycard
+      el('a-box', {
+        id: 'item-keycard',
+        class: 'interactable',
+        position: '-0.65 1.14 0.25',
+        rotation: '0 18 0',
+        width: 0.26, height: 0.03, depth: 0.18,
+        material: 'color: #00f0ff; emissive: #0284c7; emissiveIntensity: 0.7',
+        'data-action': 'pickup',
+        'data-item': 'keycard',
+        'data-label': 'Pick up Forensic Keycard'
+      }, l1Desk);
+
+      // Keycard Reader Slot
+      addButton3D(l1Desk, '0.65 1.16 0.25', 0.45, 0.16, '#0284c7', 'KEYCARD SLOT', 'l1-insert-card');
+
+      // Door 1 & 3D Keypad
+      buildBulkheadWallWithDoor(root, -14, 14, 4.5, 'door-1', 'EXIT TO SECTOR 2: DATA PRIVACY LAB', '#00f0ff');
+      const kpad = el('a-entity', { position: '2.3 1.45 -13.7' }, root);
+      el('a-box', { position: '0 0 0', width: 1.25, height: 1.7, depth: 0.12, material: 'color: #0f172a' }, kpad);
+      const kScr = el('a-plane', { position: '0 0.55 0.08', width: 1.08, height: 0.48 }, kpad);
+      bindCanvasToEntity(kScr, 'l1-keypad-screen');
+      const digits = ['1','2','3','4','5','6','7','8','9','CLR','0','OK'];
+      digits.forEach((d, i) => {
+        const col = (i % 3) - 1;
+        const row = Math.floor(i / 3);
+        const colColor = d === 'CLR' ? '#dc2626' : (d === 'OK' ? '#10b981' : '#1e40af');
+        addButton3D(kpad, `${col * 0.34} ${0.14 - row * 0.28} 0.08`, 0.28, 0.22, colColor, d, 'l1-keypad', { 'data-key': d });
+      });
+
+      addTeleportPad(root, 0, -2.5, 'Room 1 Entrance');
+      addTeleportPad(root, 0, -9.2, 'Forensic Console');
+      addTeleportPad(root, 1.8, -12.2, 'Exit Keypad');
+
+      buildCorridor(root, -14, -18.5, '#a855f7');
+
+      // ================= LEVEL 2: DATA PRIVACY LABORATORY =================
+      buildRoomShell(root, { cx: 0, cz: -26, w: 16, d: 15, h: 4.5, floorTex: amberFloor, wallTex: purpleWall, lightColor: '#c084fc' });
+      buildBulkheadWallWithDoor(root, -18.5, 16, 4.5, 'door-1b-frame', 'SECTOR 2: DATA PRIVACY LABORATORY', '#a855f7');
+      // Make door-1b-frame open permanently (it's just an archway frame)
+      const d1b = document.getElementById('door-1b-frame');
+      if (d1b && d1b.parentNode) d1b.parentNode.removeChild(d1b);
+
+      // 4 Data Audit Terminals
+      const l2Pos = [
+        { idx: 1, pos: '-5.8 1.65 -21.5', rot: '0 45 0' },
+        { idx: 2, pos: '-5.8 1.65 -29.5', rot: '0 45 0' },
+        { idx: 3, pos: '5.8 1.65 -21.5', rot: '0 -45 0' },
+        { idx: 4, pos: '5.8 1.65 -29.5', rot: '0 -45 0' }
+      ];
+      l2Pos.forEach((st) => {
+        const g = el('a-entity', { position: st.pos, rotation: st.rot }, root);
+        const s = el('a-plane', { width: 2.5, height: 1.55 }, g);
+        bindCanvasToEntity(s, `l2-term-${st.idx}`);
+        addButton3D(g, '-0.62 -1.02 0.05', 1.12, 0.34, '#ef4444', 'QUARANTINE', 'l2-audit', { 'data-idx': st.idx, 'data-val': 'QUARANTINE' });
+        addButton3D(g, '0.62 -1.02 0.05', 1.12, 0.34, '#10b981', 'VERIFY SAFE', 'l2-audit', { 'data-idx': st.idx, 'data-val': 'SAFE' });
+      });
+
+      // Central Firewall Console
+      const l2Con = el('a-entity', { position: '0 0 -26' }, root);
+      el('a-box', { position: '0 0.6 0', width: 2.2, height: 1.2, depth: 1.4, material: 'color: #1e1b4b; metalness: 0.45' }, l2Con);
+      const l2Scr = el('a-plane', { position: '0 2.15 0', width: 3.0, height: 1.9 }, l2Con);
+      bindCanvasToEntity(l2Scr, 'l2-firewall-screen');
+
+      // Firewall interactive controls (front face facing +Z toward entrance)
+      addButton3D(l2Con, '-0.85 1.05 0.74', 0.55, 0.25, '#0284c7', 'AES-256', 'l2-toggle-enc');
+      addButton3D(l2Con, '-0.25 1.05 0.74', 0.55, 0.25, '#0284c7', 'LEAST PRIV', 'l2-toggle-priv');
+      addButton3D(l2Con, '0.38 1.05 0.74', 0.62, 0.25, '#7c3aed', 'PASS CYCLE', 'l2-cycle-pass');
+      addButton3D(l2Con, '0.98 1.05 0.74', 0.48, 0.25, '#10b981', '2FA SLOT', 'l2-insert-token');
+
+      // 4 Binary Bit Switches (8, 4, 2, 1)
+      [8, 4, 2, 1].forEach((val, bi) => {
+        addButton3D(l2Con, `${-0.75 + bi * 0.5} 0.68 0.74`, 0.4, 0.3, '#f59e0b', `BIT ${val}`, 'l2-bit', { 'data-bit': bi });
+      });
+
+      // Collectible Hardware 2FA Token on side workbench
+      const wb2 = el('a-entity', { position: '-3.5 0 -25.5' }, root);
+      el('a-box', { position: '0 0.45 0', width: 1.2, height: 0.9, depth: 0.8, material: 'color: #1e293b' }, wb2);
+      el('a-box', {
+        id: 'item-token2fa',
+        class: 'interactable',
+        position: '0 0.96 0',
+        width: 0.16, height: 0.08, depth: 0.26,
+        material: 'color: #10b981; emissive: #059669; emissiveIntensity: 0.75',
+        'data-action': 'pickup',
+        'data-item': 'token2fa',
+        'data-label': 'Pick up Hardware 2FA Token'
+      }, wb2);
+
+      buildBulkheadWallWithDoor(root, -33.5, 16, 4.5, 'door-2', 'EXIT TO SECTOR 3: ROGUE ROBOT FACTORY', '#a855f7');
+      addTeleportPad(root, 0, -20.5, 'Room 2 Entrance');
+      addTeleportPad(root, 0, -23.8, 'Firewall Console');
+      addTeleportPad(root, -3.5, -24.2, '2FA Workbench');
+      addTeleportPad(root, 0, -31.8, 'Room 2 Exit');
+
+      buildCorridor(root, -33.5, -38.5, '#f97316');
+
+      // ================= LEVEL 3: ROGUE ROBOT FACTORY =================
+      buildRoomShell(root, { cx: 0, cz: -48, w: 19, d: 19, h: 5.2, floorTex: indFloor, wallTex: orangeWall, lightColor: '#fb923c' });
+
+      // Diagnostic Panel at Safe Entrance
+      const l3Diag = el('a-plane', { position: '-3.0 1.8 -39.2', rotation: '0 25 0', width: 2.6, height: 1.55 }, root);
+      bindCanvasToEntity(l3Diag, 'l3-diag-screen');
+
+      // Cover Crates (Safe stealth geometry!)
+      [
+        { x: -3.2, z: -43.5 },
+        { x: -3.2, z: -50.5 },
+        { x: 2.0,  z: -46.5 }
+      ].forEach((c) => {
+        el('a-box', {
+          position: `${c.x} 0.85 ${c.z}`,
+          width: 1.7, height: 1.7, depth: 1.7,
+          material: 'color: #334155; metalness: 0.5; roughness: 0.5'
+        }, root);
+        el('a-box', {
+          position: `${c.x} 1.72 ${c.z}`,
+          width: 1.5, height: 0.06, depth: 1.5,
+          material: 'color: #f97316; emissive: #ea580c; emissiveIntensity: 0.4'
+        }, root);
+      });
+
+      // West Substation: Logic Gate Board
+      const l3Logic = el('a-entity', { position: '-8.9 1.85 -48.0', rotation: '0 90 0' }, root);
+      const l3LScr = el('a-plane', { width: 2.9, height: 1.8 }, l3Logic);
+      bindCanvasToEntity(l3LScr, 'l3-logic-screen');
+      addButton3D(l3Logic, '-0.95 -1.15 0.06', 0.72, 0.34, '#0284c7', 'TOGGLE A', 'l3-gate-a');
+      addButton3D(l3Logic, '0 -1.15 0.06', 0.72, 0.34, '#0284c7', 'TOGGLE B', 'l3-gate-b');
+      addButton3D(l3Logic, '0.95 -1.15 0.06', 0.86, 0.34, '#f59e0b', 'CYCLE GATE', 'l3-gate-type');
+
+      // East Substation: Power Load Panel
+      const l3Pwr = el('a-entity', { position: '8.9 1.85 -48.0', rotation: '0 -90 0' }, root);
+      const l3PScr = el('a-plane', { width: 2.9, height: 1.8 }, l3Pwr);
+      bindCanvasToEntity(l3PScr, 'l3-power-screen');
+      addButton3D(l3Pwr, '-0.95 -1.15 0.06', 0.82, 0.34, '#ef4444', 'WELDER 20A', 'l3-breaker', { 'data-br': 'welder' });
+      addButton3D(l3Pwr, '0 -1.15 0.06', 0.84, 0.34, '#38bdf8', 'CONVEYOR 15A', 'l3-breaker', { 'data-br': 'conveyor' });
+      addButton3D(l3Pwr, '0.95 -1.15 0.06', 0.84, 0.34, '#10b981', 'SAFETY 10A', 'l3-breaker', { 'data-br': 'safety' });
+
+      // Collectible Override Fuse in North-East Alcove
+      el('a-box', { position: '7.5 0.45 -54.5', width: 1.1, height: 0.9, depth: 0.9, material: 'color: #1e293b' }, root);
+      el('a-cylinder', {
+        id: 'item-fuse',
+        class: 'interactable',
+        position: '7.5 1.05 -54.5',
+        radius: 0.1, height: 0.28,
+        material: 'color: #f59e0b; emissive: #d97706; emissiveIntensity: 0.85',
+        'data-action': 'pickup',
+        'data-item': 'fuse',
+        'data-label': 'Pick up Override Fuse'
+      }, root);
+
+      // Central Override Pedestal
+      const l3Ped = el('a-entity', { position: '0 0 -49.0' }, root);
+      el('a-cylinder', { position: '0 0.65 0', radius: 0.55, height: 1.3, material: 'color: #1e293b; metalness: 0.6' }, l3Ped);
+      addButton3D(l3Ped, '0 1.4 0', 0.85, 0.3, '#f59e0b', 'INSERT FUSE', 'l3-insert-fuse');
+
+      // Lightweight Industrial Sparks (Quest-optimized particle loop)
+      for (let sp = 0; sp < 8; sp++) {
+        const sx = 8.4 - (sp % 2) * 0.3;
+        const sz = -47.2 - (sp % 4) * 0.45;
+        el('a-sphere', {
+          position: `${sx} 1.2 ${sz}`,
+          radius: 0.035,
+          material: 'color: #fbbf24; emissive: #f59e0b; shader: flat',
+          animation: `property: position; from: ${sx} 1.8 ${sz}; to: ${sx - 0.5} 0.2 ${sz}; dur: ${700 + sp * 110}; loop: true; easing: easeInQuad`
+        }, root);
+      }
+
+      // 3 Patrolling Robots
+      const robots = [
+        { id: 'R01', sx: -5.8, ex: -5.8, sz: -42.5, ez: -53.5, speed: 1.5, range: 3.1 },
+        { id: 'R02', sx: 3.8,  ex: 3.8,  sz: -42.5, ez: -54.0, speed: 1.7, range: 3.1 },
+        { id: 'R03', sx: -1.5, ex: 6.2,  sz: -54.5, ez: -54.5, speed: 1.4, range: 2.9 }
+      ];
+      robots.forEach((rb) => {
+        const r = el('a-entity', {
+          position: `${rb.sx} 0 ${rb.sz}`,
+          'patrol-robot': `id: ${rb.id}; startX: ${rb.sx}; endX: ${rb.ex}; startZ: ${rb.sz}; endZ: ${rb.ez}; speed: ${rb.speed}; coneRange: ${rb.range}`
+        }, root);
+        const ch = el('a-entity', { class: 'robot-chassis', position: '0 0.95 0' }, r);
+        el('a-cylinder', { radius: 0.42, height: 1.1, material: 'color: #334155; metalness: 0.7; roughness: 0.3' }, ch);
+        el('a-sphere', { position: '0 0.72 0', radius: 0.34, material: 'color: #1e293b; metalness: 0.7' }, ch);
+        el('a-box', { class: 'robot-eye', position: '0 0.72 0.28', width: 0.38, height: 0.14, depth: 0.12, material: 'color: #ef4444; emissive: #ef4444; emissiveIntensity: 1' }, ch);
+        // Detection Floor Zone Ring
+        el('a-ring', {
+          class: 'robot-cone',
+          position: '0 0.04 0',
+          rotation: '-90 0 0',
+          'radius-inner': rb.range - 0.25,
+          'radius-outer': rb.range,
+          material: 'color: #ef4444; emissive: #ef4444; opacity: 0.42; transparent: true; shader: flat'
+        }, r);
+      });
+
+      buildBulkheadWallWithDoor(root, -57.5, 19, 5.2, 'door-3', 'EXIT TO SECTOR 4: AI CONTROL CORE', '#f97316');
+      addTeleportPad(root, 0, -40.0, 'Factory Entrance');
+      addTeleportPad(root, -6.5, -48.0, 'West Logic Board');
+      addTeleportPad(root, 6.5, -48.0, 'East Power Panel');
+      addTeleportPad(root, 5.8, -54.5, 'Fuse Alcove');
+      addTeleportPad(root, 0, -51.5, 'Override Pedestal');
+
+      buildCorridor(root, -57.5, -62.5, '#ef4444');
+
+      // ================= LEVEL 4: AI CONTROL CORE =================
+      buildRoomShell(root, { cx: 0, cz: -72, w: 19, d: 19, h: 6.5, floorTex: coreFloor, wallTex: coreWall, lightColor: '#ef4444' });
+
+      // Central AEGIS-OMEGA Core
+      const coreGrp = el('a-entity', { id: 'aegis-core', position: '0 2.9 -72' }, root);
+      el('a-cylinder', { position: '0 -2.4 0', radius: 1.7, height: 1.0, material: 'color: #0f172a; metalness: 0.7' }, coreGrp);
+      el('a-sphere', {
+        id: 'core-orb',
+        radius: 1.15,
+        material: 'color: #ef4444; emissive: #dc2626; emissiveIntensity: 0.85; wireframe: true',
+        animation: 'property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear'
+      }, coreGrp);
+      el('a-torus', {
+        id: 'core-ring-1',
+        radius: 1.75, 'radius-tubular': 0.05,
+        material: 'color: #f87171; emissive: #ef4444; emissiveIntensity: 0.8',
+        animation: 'property: rotation; to: 360 180 0; loop: true; dur: 6500; easing: linear'
+      }, coreGrp);
+      el('a-torus', {
+        id: 'core-ring-2',
+        radius: 2.15, 'radius-tubular': 0.04,
+        material: 'color: #fbbf24; emissive: #f59e0b; emissiveIntensity: 0.7',
+        animation: 'property: rotation; to: 180 360 90; loop: true; dur: 8200; easing: linear'
+      }, coreGrp);
+
+      // Orbiting Data Shards around AI Core
+      for (let ds = 0; ds < 8; ds++) {
+        const ang = (ds / 8) * Math.PI * 2;
+        const dx = Math.cos(ang) * 2.8;
+        const dz = Math.sin(ang) * 2.8;
+        el('a-box', {
+          position: `${dx.toFixed(2)} ${(ds % 2 === 0 ? 0.5 : -0.5)} ${dz.toFixed(2)}`,
+          width: 0.14, height: 0.32, depth: 0.14,
+          material: 'color: #38bdf8; emissive: #00f0ff; emissiveIntensity: 0.8',
+          animation: `property: position; to: ${dx.toFixed(2)} ${(ds % 2 === 0 ? -0.5 : 0.5)} ${dz.toFixed(2)}; dir: alternate; loop: true; dur: ${1400 + ds * 180}`
+        }, coreGrp);
+      }
+
+      // Stage 1: West Bias Audit Pylon
+      const l4Bias = el('a-entity', { position: '-6.5 1.85 -70.5', rotation: '0 65 0' }, root);
+      const l4BScr = el('a-plane', { width: 2.9, height: 1.8 }, l4Bias);
+      bindCanvasToEntity(l4BScr, 'l4-bias-screen');
+      addButton3D(l4Bias, '-0.95 -1.15 0.06', 0.75, 0.34, '#ef4444', 'BIAS -20%', 'l4-bias', { 'data-target': 'bias', 'data-delta': -20 });
+      addButton3D(l4Bias, '0 -1.15 0.06', 0.8, 0.34, '#0284c7', 'SAFETY +10%', 'l4-bias', { 'data-target': 'safety', 'data-delta': 10 });
+      addButton3D(l4Bias, '0.95 -1.15 0.06', 0.88, 0.34, '#10b981', 'EVIDENCE +10%', 'l4-bias', { 'data-target': 'evidence', 'data-delta': 10 });
+
+      // Stage 2: East Master Synthesis Console
+      const l4Master = el('a-entity', { position: '6.5 1.85 -70.5', rotation: '0 -65 0' }, root);
+      const l4MScr = el('a-plane', { width: 2.9, height: 1.8 }, l4Master);
+      bindCanvasToEntity(l4MScr, 'l4-master-screen');
+      addButton3D(l4Master, '-1.05 -1.15 0.06', 0.55, 0.34, '#0284c7', 'SUM -1', 'l4-synth-num', { 'data-delta': -1 });
+      addButton3D(l4Master, '-0.45 -1.15 0.06', 0.55, 0.34, '#0284c7', 'SUM +3', 'l4-synth-num', { 'data-delta': 3 });
+      addButton3D(l4Master, '0.25 -1.15 0.06', 0.72, 0.34, '#f59e0b', 'GATE CYCLE', 'l4-synth-gate');
+      addButton3D(l4Master, '1.05 -1.15 0.06', 0.78, 0.34, '#10b981', 'AUTHENTICATE', 'l4-synth-submit');
+
+      // Stage 3: 3 Physical Human Oversight Levers around the Core
+      const levers = [
+        { num: 1, label: '1: TRANSPARENCY', pos: '-3.8 0 -75.5', rot: '0 30 0' },
+        { num: 2, label: '2: ACCOUNTABILITY', pos: '0 0 -77.5', rot: '0 0 0' },
+        { num: 3, label: '3: HUMAN CONTROL', pos: '3.8 0 -75.5', rot: '0 -30 0' }
+      ];
+      levers.forEach((lv) => {
+        const g = el('a-entity', { position: lv.pos, rotation: lv.rot }, root);
+        el('a-box', { position: '0 0.55 0', width: 1.1, height: 1.1, depth: 0.65, material: 'color: #1e293b; metalness: 0.6' }, g);
+        el('a-text', { value: lv.label, align: 'center', position: '0 1.45 0', width: 3.8, color: '#fde047' }, g);
+        const handle = el('a-box', {
+          id: `lever-handle-${lv.num}`,
+          class: 'interactable',
+          position: '0 1.25 0',
+          rotation: '-35 0 0',
+          width: 0.14, height: 0.55, depth: 0.14,
+          material: 'color: #ef4444; emissive: #b91c1c; emissiveIntensity: 0.75',
+          'data-action': 'l4-lever',
+          'data-num': lv.num,
+          'data-label': `Pull Lever ${lv.label}`
+        }, g);
+      });
+
+      buildBulkheadWallWithDoor(root, -81.5, 19, 6.5, 'door-4', 'FINAL ESCAPE AIRLOCK — FREEDOM', '#10b981');
+
+      // Final Escape Platform beyond Door 4
+      el('a-plane', { position: '0 0 -85', rotation: '-90 0 0', width: 6, height: 7, material: 'color: #064e3b' }, root);
+      el('a-entity', { position: '0 3 -85', light: 'type: point; color: #34d399; intensity: 1.8; distance: 12' }, root);
+      addButton3D(root, '0 1.4 -86.5', 2.2, 0.75, '#10b981', 'COMPLETE ESCAPE', 'escape-beacon');
+
+      addTeleportPad(root, 0, -64.5, 'AI Core Entrance');
+      addTeleportPad(root, -4.5, -70.5, 'Bias Pylon');
+      addTeleportPad(root, 4.5, -70.5, 'Synthesis Console');
+      addTeleportPad(root, 0, -75.5, 'Oversight Levers');
+      addTeleportPad(root, 0, -84.2, 'Escape Platform');
+    }
+
+    // =========================================================================
+    // 9. INTERACTION HANDLER (UNIFIED DESKTOP MOUSE + VR LASER/TRIGGER)
+    // =========================================================================
+    let lastInteractTs = 0;
+
+    function setHoverHighlight(elNode, active) {
+      if (!elNode || !elNode.object3D) return;
+      elNode.object3D.scale.set(active ? 1.07 : 1, active ? 1.07 : 1, active ? 1.07 : 1);
+    }
+
+    function findInteractableAncestor(node) {
+      let cur = node;
+      while (cur && cur.tagName && cur.tagName.toLowerCase() !== 'a-scene') {
+        if (cur.classList && cur.classList.contains('interactable')) return cur;
+        cur = cur.parentElement;
+      }
+      return null;
+    }
+
+    function openDoor(doorId) {
+      const door = document.getElementById(doorId);
+      if (!door) return;
+      AudioEngine.door();
+      const pos = door.getAttribute('position');
+      door.setAttribute('animation', {
+        property: 'position',
+        to: `${pos.x + 3.4} ${pos.y} ${pos.z}`,
+        dur: 1400,
+        easing: 'easeInOutQuad'
+      });
+    }
+
+    function handleInteract(targetEl) {
+      if (!GameState.started || GameState.paused || !targetEl) return;
+      const now = performance.now();
+      if (now - lastInteractTs < 160) return;
+      lastInteractTs = now;
+      const action = targetEl.getAttribute('data-action');
+      if (!action) return;
+
+      // VR Quick Controls
+      if (action === 'vr-hint') return triggerHint();
+      if (action === 'vr-mute') { AudioEngine.setMuted(!AudioEngine.muted); return; }
+      if (action === 'vr-exit') {
+        const scene = document.getElementById('game-scene');
+        if (scene && scene.is('vr-mode')) scene.exitVR();
+        return;
+      }
+
+      // Teleport Pads (Great for VR Comfort + Desktop Quick Travel)
+      if (action === 'teleport') {
+        const tx = parseFloat(targetEl.getAttribute('data-tx'));
+        const tz = parseFloat(targetEl.getAttribute('data-tz'));
+        if (isPositionWalkable(tx, tz)) {
+          const rig = document.getElementById('player-rig');
+          rig.setAttribute('position', `${tx} 0 ${tz}`);
+          AudioEngine.click();
+          checkRoomProgressByPosition(tz);
+        }
+        return;
+      }
+
+      // Collectible Pickup
+      if (action === 'pickup') {
+        const item = targetEl.getAttribute('data-item');
+        if (GameState.heldItem && GameState.heldItem !== item) {
+          showFeedback('Already holding another item! Insert it first.', 'error');
+          AudioEngine.error();
+          return;
+        }
+        GameState.heldItem = item;
+        targetEl.setAttribute('visible', false);
+        targetEl.classList.remove('interactable');
+        AudioEngine.pickup();
+        showFeedback(`Picked up: ${targetEl.getAttribute('data-label').replace('Pick up ', '')}`, 'success');
+        updateHUD();
+        return;
+      }
+
+      // ---- LEVEL 1 INTERACTIONS ----
+      if (action === 'l1-classify') {
+        const idx = parseInt(targetEl.getAttribute('data-idx'), 10);
+        const val = targetEl.getAttribute('data-val');
+        GameState.l1.classifications[idx] = val;
+        AudioEngine.switch();
+        CanvasScreens[`l1-screen-${idx}`].redraw();
+        checkLevel1Verification();
+        return;
+      }
+
+      if (action === 'l1-insert-card') {
+        if (GameState.l1.keycardInserted) return;
+        if (GameState.heldItem !== 'keycard') {
+          AudioEngine.error();
+          showFeedback('Need the Forensic Keycard from the left side of this desk!', 'error');
+          return;
+        }
+        GameState.heldItem = null;
+        GameState.l1.keycardInserted = true;
+        AudioEngine.success();
+        showFeedback('Forensic Keycard inserted! Complete all 4 media classifications.', 'success');
+        checkLevel1Verification();
+        return;
+      }
+
+      if (action === 'l1-keypad') {
+        if (GameState.l1.solved) return;
+        const k = targetEl.getAttribute('data-key');
+        if (k === 'CLR') {
+          GameState.l1.keypadInput = '';
+          AudioEngine.click();
+        } else if (k === 'OK') {
+          if (GameState.l1.keypadInput === '729') {
+            GameState.l1.solved = true;
+            GameState.clues.authSeed = 7;
+            AudioEngine.success();
+            openDoor('door-1');
+            showFeedback('ACCESS GRANTED! Sector 2 unlocked. Lesson: Always verify digital media before trusting it!', 'success', 6000);
+            AudioEngine.speak('Access granted. Remember: verify digital media before trusting it.');
+          } else {
+            AudioEngine.error();
+            GameState.l1.keypadInput = '';
+            showFeedback('Invalid Door Code! Verify all 4 screens & Keycard on the Console first.', 'error');
+          }
+        } else if (GameState.l1.keypadInput.length < 3) {
+          GameState.l1.keypadInput += k;
+          AudioEngine.keypad(parseInt(k, 10) || 0);
+        }
+        CanvasScreens['l1-keypad-screen'].redraw();
+        updateHUD();
+        return;
+      }
+
+      // ---- LEVEL 2 INTERACTIONS ----
+      if (action === 'l2-audit') {
+        const idx = parseInt(targetEl.getAttribute('data-idx'), 10);
+        const val = targetEl.getAttribute('data-val');
+        GameState.l2.terminals[idx] = val;
+        if (val === L2_APPS[idx].truth) {
+          AudioEngine.success();
+          showFeedback(`Node 0${idx} audited accurately (${val})!`, 'success');
+        } else {
+          AudioEngine.error();
+          showFeedback(`Recheck Node 0${idx}'s permissions and encryption flow!`, 'error');
+        }
+        CanvasScreens[`l2-term-${idx}`].redraw();
+        checkLevel2Completion();
+        return;
+      }
+
+      if (action === 'l2-insert-token') {
+        if (GameState.l2.tokenInserted) return;
+        if (GameState.heldItem !== 'token2fa') {
+          AudioEngine.error();
+          showFeedback('Collect the green Hardware 2FA Token from the side workbench first!', 'error');
+          return;
+        }
+        GameState.heldItem = null;
+        GameState.l2.tokenInserted = true;
+        AudioEngine.success();
+        showFeedback('Hardware 2FA Token active!', 'success');
+        checkLevel2Completion();
+        return;
+      }
+
+      if (action === 'l2-toggle-enc') {
+        GameState.l2.encryptionOn = !GameState.l2.encryptionOn;
+        AudioEngine.switch();
+        checkLevel2Completion();
+        return;
+      }
+
+      if (action === 'l2-toggle-priv') {
+        GameState.l2.leastPrivOn = !GameState.l2.leastPrivOn;
+        AudioEngine.switch();
+        checkLevel2Completion();
+        return;
+      }
+
+      if (action === 'l2-cycle-pass') {
+        GameState.l2.passphraseIdx = (GameState.l2.passphraseIdx + 1) % PASSPHRASES.length;
+        AudioEngine.switch();
+        checkLevel2Completion();
+        return;
+      }
+
+      if (action === 'l2-bit') {
+        const bi = parseInt(targetEl.getAttribute('data-bit'), 10);
+        GameState.l2.bits[bi] = GameState.l2.bits[bi] ? 0 : 1;
+        AudioEngine.switch();
+        checkLevel2Completion();
+        return;
+      }
+
+      // ---- LEVEL 3 INTERACTIONS ----
+      if (action === 'l3-gate-a') {
+        GameState.l3.gateA = GameState.l3.gateA ? 0 : 1;
+        AudioEngine.switch();
+        checkLevel3Logic();
+        return;
+      }
+      if (action === 'l3-gate-b') {
+        GameState.l3.gateB = GameState.l3.gateB ? 0 : 1;
+        AudioEngine.switch();
+        checkLevel3Logic();
+        return;
+      }
+      if (action === 'l3-gate-type') {
+        const order = ['OR', 'XOR', 'AND'];
+        GameState.l3.gateType = order[(order.indexOf(GameState.l3.gateType) + 1) % 3];
+        AudioEngine.switch();
+        checkLevel3Logic();
+        return;
+      }
+
+      if (action === 'l3-breaker') {
+        const br = targetEl.getAttribute('data-br');
+        GameState.l3.breakers[br] = !GameState.l3.breakers[br];
+        AudioEngine.switch();
+        checkLevel3Power();
+        return;
+      }
+
+      if (action === 'l3-insert-fuse') {
+        if (GameState.l3.fuseInserted) return;
+        if (GameState.heldItem !== 'fuse') {
+          AudioEngine.error();
+          showFeedback('Pick up the amber Override Fuse from the NE alcove first!', 'error');
+          return;
+        }
+        GameState.heldItem = null;
+        GameState.l3.fuseInserted = true;
+        AudioEngine.success();
+        checkLevel3Full();
+        return;
+      }
+
+      // ---- LEVEL 4 INTERACTIONS ----
+      if (action === 'l4-bias') {
+        if (GameState.l4.stage1Solved) return;
+        const t = targetEl.getAttribute('data-target');
+        const d = parseInt(targetEl.getAttribute('data-delta'), 10);
+        if (t === 'bias') GameState.l4.biasProxy = Math.max(0, GameState.l4.biasProxy + d);
+        if (t === 'safety') GameState.l4.safetyScore = Math.min(80, GameState.l4.safetyScore + d);
+        if (t === 'evidence') GameState.l4.evidenceScore = Math.min(80, GameState.l4.evidenceScore + d);
+        // Normalize if safety + evidence > 100 - bias
+        if (GameState.l4.biasProxy + GameState.l4.safetyScore + GameState.l4.evidenceScore > 100) {
+          if (t === 'safety') GameState.l4.evidenceScore = Math.max(0, 100 - GameState.l4.biasProxy - GameState.l4.safetyScore);
+          if (t === 'evidence') GameState.l4.safetyScore = Math.max(0, 100 - GameState.l4.biasProxy - GameState.l4.evidenceScore);
+        }
+        AudioEngine.switch();
+        const total = GameState.l4.biasProxy + GameState.l4.safetyScore + GameState.l4.evidenceScore;
+        if (GameState.l4.biasProxy === 0 && total === 100 && GameState.l4.safetyScore >= 30 && GameState.l4.evidenceScore >= 30) {
+          GameState.l4.stage1Solved = true;
+          AudioEngine.success();
+          showFeedback('Stage 1 Complete! Algorithmic bias eliminated. Proceed to East Synthesis Console.', 'success', 5000);
+        }
+        CanvasScreens['l4-bias-screen'].redraw();
+        updateHUD();
+        return;
+      }
+
+      if (action === 'l4-synth-num') {
+        if (GameState.l4.stage2Solved) return;
+        const d = parseInt(targetEl.getAttribute('data-delta'), 10);
+        GameState.l4.synthNumber = Math.max(0, Math.min(30, GameState.l4.synthNumber + d));
+        AudioEngine.click();
+        CanvasScreens['l4-master-screen'].redraw();
+        return;
+      }
+
+      if (action === 'l4-synth-gate') {
+        if (GameState.l4.stage2Solved) return;
+        const order = ['OR', 'XOR', 'AND'];
+        GameState.l4.synthGate = order[(order.indexOf(GameState.l4.synthGate) + 1) % 3];
+        AudioEngine.switch();
+        CanvasScreens['l4-master-screen'].redraw();
+        return;
+      }
+
+      if (action === 'l4-synth-submit') {
+        if (GameState.l4.stage2Solved) return;
+        if (!GameState.l4.stage1Solved) {
+          AudioEngine.error();
+          showFeedback('Complete Stage 1 (West Bias Pylon) first!', 'error');
+          return;
+        }
+        if (GameState.l4.synthNumber === 18 && GameState.l4.synthGate === 'AND') {
+          GameState.l4.stage2Solved = true;
+          AudioEngine.success();
+          showFeedback('Stage 2 Complete! Pull Oversight Levers 1 -> 2 -> 3 around the AI Core!', 'success', 5500);
+        } else {
+          AudioEngine.error();
+          showFeedback('Mismatch! Combine AUTH_SEED (7) + PRIVACY_KEY (11) = 18 and Gate = AND.', 'error');
+        }
+        CanvasScreens['l4-master-screen'].redraw();
+        updateHUD();
+        return;
+      }
+
+      if (action === 'l4-lever') {
+        if (GameState.l4.stage3Solved) return;
+        if (!GameState.l4.stage2Solved) {
+          AudioEngine.error();
+          showFeedback('Complete Stages 1 & 2 before pulling the Oversight Levers!', 'error');
+          return;
+        }
+        const num = parseInt(targetEl.getAttribute('data-num'), 10);
+        const expected = GameState.l4.leversPulled.length + 1;
+        if (num === expected) {
+          GameState.l4.leversPulled.push(num);
+          targetEl.setAttribute('rotation', '35 0 0');
+          targetEl.setAttribute('material', 'color: #10b981; emissive: #059669; emissiveIntensity: 0.9');
+          AudioEngine.success();
+          if (num === 3) {
+            completeLevel4();
+          } else {
+            showFeedback(`Oversight Lever ${num} engaged! Now pull Lever ${num + 1}.`, 'success');
+          }
+        } else {
+          AudioEngine.error();
+          showFeedback(`Pull Levers in order 1 -> 2 -> 3! Next required: Lever ${expected}.`, 'error');
+        }
+        updateHUD();
+        return;
+      }
+
+      if (action === 'escape-beacon') {
+        if (GameState.l4.solved) triggerVictory();
+      }
+    }
+
+    // ---- PUZZLE CHECKERS ----
+    function checkLevel1Verification() {
+      const allRight = [1, 2, 3, 4].every((i) => GameState.l1.classifications[i] === L1_MEDIA[i].truth);
+      if (allRight && GameState.l1.keycardInserted && !GameState.l1.allVerified) {
+        GameState.l1.allVerified = true;
+        AudioEngine.success();
+        showFeedback('All 4 records verified! Door Code 729 revealed on the Forensic Console.', 'success', 5500);
+      }
+      CanvasScreens['l1-console-screen'].redraw();
+      updateHUD();
+    }
+
+    function checkLevel2Completion() {
+      const termsOk = [1, 2, 3, 4].every((i) => GameState.l2.terminals[i] === L2_APPS[i].truth);
+      const b = GameState.l2.bits;
+      const maskOk = (b[0] === 1 && b[1] === 0 && b[2] === 1 && b[3] === 1);
+      const passOk = PASSPHRASES[GameState.l2.passphraseIdx].ok;
+
+      if (termsOk && GameState.l2.tokenInserted && GameState.l2.encryptionOn && GameState.l2.leastPrivOn && passOk && maskOk && !GameState.l2.solved) {
+        GameState.l2.solved = true;
+        GameState.clues.privacyKey = 11;
+        AudioEngine.success();
+        openDoor('door-2');
+        showFeedback('PRIVACY RESTORED! Sector 3 unlocked. Lesson: Personal data requires encryption, 2FA & least privilege!', 'success', 6000);
+        AudioEngine.speak('Privacy shield restored. Sector three unlocked.');
+      }
+      CanvasScreens['l2-firewall-screen'].redraw();
+      updateHUD();
+    }
+
+    function checkLevel3Logic() {
+      const { gateA, gateB, gateType } = GameState.l3;
+      if (gateA === 1 && gateB === 1 && gateType === 'AND' && !GameState.l3.logicSolved) {
+        GameState.l3.logicSolved = true;
+        AudioEngine.success();
+        showFeedback('Boolean Safety Gate active! Rogue Units R-01 & R-03 safely powered down.', 'success', 5000);
+      }
+      CanvasScreens['l3-logic-screen'].redraw();
+      CanvasScreens['l3-diag-screen'].redraw();
+      checkLevel3Full();
+    }
+
+    function checkLevel3Power() {
+      const br = GameState.l3.breakers;
+      const amps = (br.welder ? 20 : 0) + (br.conveyor ? 15 : 0) + (br.safety ? 10 : 0);
+      if (amps <= 30 && br.safety && !GameState.l3.powerSolved) {
+        GameState.l3.powerSolved = true;
+        AudioEngine.success();
+        showFeedback('Power Load balanced (' + amps + 'A <= 30A)! Now insert the Fuse at the Central Pedestal.', 'success', 5000);
+      } else if (amps > 30) {
+        GameState.l3.powerSolved = false;
+      }
+      CanvasScreens['l3-power-screen'].redraw();
+      checkLevel3Full();
+    }
+
+    function checkLevel3Full() {
+      if (GameState.l3.logicSolved && GameState.l3.powerSolved && GameState.l3.fuseInserted && !GameState.l3.solved) {
+        GameState.l3.solved = true;
+        GameState.clues.oversightGate = 'AND';
+        AudioEngine.success();
+        openDoor('door-3');
+        showFeedback('ALL ROBOTS SAFE! Sector 4 (AI Control Core) unlocked. Lesson: Autonomous systems need fail-safe logic & oversight!', 'success', 6000);
+        AudioEngine.speak('All autonomous units placed in safe maintenance mode. Final sector unlocked.');
+      }
+      CanvasScreens['l3-diag-screen'].redraw();
+      updateHUD();
+    }
+
+    function completeLevel4() {
+      GameState.l4.stage3Solved = true;
+      GameState.l4.solved = true;
+      AudioEngine.success();
+      openDoor('door-4');
+
+      // Transform AEGIS-OMEGA Core visuals to serene cyan/emerald
+      const orb = document.getElementById('core-orb');
+      const r1 = document.getElementById('core-ring-1');
+      const r2 = document.getElementById('core-ring-2');
+      if (orb) orb.setAttribute('material', 'color: #10b981; emissive: #00f0ff; emissiveIntensity: 0.9; wireframe: true');
+      if (r1) r1.setAttribute('material', 'color: #34d399; emissive: #10b981; emissiveIntensity: 0.8');
+      if (r2) r2.setAttribute('material', 'color: #38bdf8; emissive: #0284c7; emissiveIntensity: 0.8');
+
+      showFeedback('AEGIS-OMEGA RESTORED! Walk through the Final Escape Door behind the Core to win!', 'success', 7000);
+      AudioEngine.speak('Human oversight restored. Escape airlock open.');
+      updateHUD();
+    }
+
+    function triggerVictory() {
+      if (GameState.escaped) return;
+      GameState.escaped = true;
+      AudioEngine.victory();
+      AudioEngine.speak('Congratulations. You restored responsible technology and escaped the Aegis facility.');
+
+      const secs = Math.floor((Date.now() - GameState.startTime) / 1000);
+      const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+      const ss = String(secs % 60).padStart(2, '0');
+      document.getElementById('stat-time').textContent = `${mm}:${ss}`;
+      document.getElementById('stat-hints').textContent = String(GameState.hintsUsed);
+
+      // Exit VR cleanly if in VR so the Victory summary is clearly visible
+      const scene = document.getElementById('game-scene');
+      if (scene && scene.is('vr-mode')) {
+        try { scene.exitVR(); } catch (e) {}
+      }
+      document.getElementById('victory-screen').classList.remove('hidden');
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 10. WEBXR DETECTION, MENU, PAUSE & DESKTOP MOUSE CLICK WIRING
+    // =========================================================================
+    let xrSupported = false;
+
+    async function checkWebXRSupport() {
+      const note = document.getElementById('menu-xr-status');
+      const vrBtn = document.getElementById('btn-start-vr');
+      const hudVr = document.getElementById('btn-hud-vr');
+      if (!navigator.xr) {
+        note.textContent = 'WebXR API not available in this browser — Desktop 3D Mode is fully active. Open in Meta Quest 3S Browser over HTTPS for VR.';
+        if (vrBtn) vrBtn.textContent = 'Try VR Mode (WebXR Unavailable)';
+        return;
+      }
+      try {
+        xrSupported = await navigator.xr.isSessionSupported('immersive-vr');
+        if (xrSupported) {
+          note.textContent = 'WebXR VR Headset Detected! Click "Enter VR Mode" to launch directly into Meta Quest / VR.';
+          note.style.borderLeftColor = '#10b981';
+        } else {
+          note.textContent = 'No VR headset session detected on this device — Desktop 3D Mode ready. On Meta Quest 3S, open this page in the Quest Browser.';
+          if (hudVr) hudVr.textContent = 'VR Unavailable';
+        }
+      } catch (e) {
+        note.textContent = 'WebXR check requires HTTPS or localhost — Desktop 3D Mode ready.';
+      }
+    }
+
+    function startGame(enterVrAfter = false) {
+      AudioEngine.init();
+      GameState.started = true;
+      GameState.paused = false;
+      if (!GameState.startTime) GameState.startTime = Date.now();
+
+      document.getElementById('menu-screen').classList.add('hidden');
+      document.getElementById('hud').classList.add('active');
+      updateHUD();
+      showFeedback('Investigate Sector 1: Pick up the Keycard and audit the 4 Holograms!', 'info', 5500);
+      AudioEngine.speak('Aegis Protocol active. Investigate Sector One.');
+
+      if (enterVrAfter) requestEnterVR();
+    }
+
+    function requestEnterVR() {
+      const scene = document.getElementById('game-scene');
+      if (!navigator.xr || !xrSupported) {
+        showFeedback('WebXR VR headset not detected here. Continuing in full Desktop 3D Mode! (Use Quest 3S Browser over HTTPS for VR.)', 'hint', 5500);
+        return;
+      }
+      try {
+        scene.enterVR();
+      } catch (e) {
+        showFeedback('Could not start VR session. Check headset permissions or stay in Desktop Mode.', 'error', 4500);
+      }
+    }
+
+    function togglePause() {
+      if (!GameState.started || GameState.escaped) return;
+      GameState.paused = !GameState.paused;
+      const ps = document.getElementById('pause-screen');
+      if (GameState.paused) {
+        updateHUD();
+        ps.classList.remove('hidden');
+      } else {
+        ps.classList.add('hidden');
+      }
+    }
+
+    function bindSceneInteractions() {
+      const scene = document.getElementById('game-scene');
+      const hoverEl = document.getElementById('hover-prompt');
+
+      // Unified click handler on all .interactable elements (skips synthetic VR controller clicks handled on triggerdown)
+      scene.addEventListener('click', (evt) => {
+        const curEl = evt.detail && evt.detail.cursorEl;
+        if (curEl && (curEl.id === 'left-hand' || curEl.id === 'right-hand')) return;
+        const target = findInteractableAncestor(evt.target);
+        if (target) handleInteract(target);
+      });
+
+      scene.addEventListener('mouseenter', (evt) => {
+        const target = findInteractableAncestor(evt.target);
+        if (target) {
+          setHoverHighlight(target, true);
+          const lbl = target.getAttribute('data-label') || 'Interact';
+          if (hoverEl) {
+            hoverEl.textContent = lbl;
+            hoverEl.classList.add('visible');
+          }
+        }
+      });
+
+      scene.addEventListener('mouseleave', (evt) => {
+        const target = findInteractableAncestor(evt.target);
+        if (target) {
+          setHoverHighlight(target, false);
+          if (hoverEl) hoverEl.classList.remove('visible');
+        }
+      });
+
+      // Show/Hide In-VR Wrist HUD on VR enter/exit
+      scene.addEventListener('enter-vr', () => {
+        GameState.inVR = true;
+        const wrist = document.getElementById('vr-wrist-hud');
+        if (wrist) wrist.setAttribute('visible', true);
+        if (CanvasScreens['vr-hud-screen']) CanvasScreens['vr-hud-screen'].redraw();
+      });
+      scene.addEventListener('exit-vr', () => {
+        GameState.inVR = false;
+        const wrist = document.getElementById('vr-wrist-hud');
+        if (wrist) wrist.setAttribute('visible', false);
+      });
+    }
+
+    // Boot Sequence
+    window.addEventListener('DOMContentLoaded', () => {
+      initCanvasScreens();
+      buildWorld();
+
+      // Bind VR Wrist HUD screen texture
+      const vrHudPlane = document.getElementById('vr-hud-screen');
+      if (vrHudPlane) bindCanvasToEntity(vrHudPlane, 'vr-hud-screen');
+
+      bindSceneInteractions();
+      checkWebXRSupport();
+
+      // UI Buttons
+      document.getElementById('btn-start-desktop').addEventListener('click', () => startGame(false));
+      document.getElementById('btn-start-vr').addEventListener('click', () => startGame(true));
+      document.getElementById('btn-menu-mute').addEventListener('click', () => {
+        AudioEngine.init();
+        AudioEngine.setMuted(!AudioEngine.muted);
+      });
+      document.getElementById('btn-hud-hint').addEventListener('click', triggerHint);
+      document.getElementById('btn-hud-mute').addEventListener('click', () => AudioEngine.setMuted(!AudioEngine.muted));
+      document.getElementById('btn-hud-vr').addEventListener('click', requestEnterVR);
+      document.getElementById('btn-hud-pause').addEventListener('click', togglePause);
+      document.getElementById('btn-resume').addEventListener('click', togglePause);
+      document.getElementById('btn-pause-vr').addEventListener('click', () => {
+        togglePause();
+        requestEnterVR();
+      });
+      const safeReload = () => {
+        const scene = document.getElementById('game-scene');
+        if (scene && scene.is('vr-mode')) {
+          try { scene.exitVR(); } catch (e) {}
+        }
+        window.location.reload();
+      };
+      document.getElementById('btn-restart').addEventListener('click', safeReload);
+      document.getElementById('btn-play-again').addEventListener('click', safeReload);
+      document.getElementById('btn-victory-close').addEventListener('click', () => {
+        document.getElementById('victory-screen').classList.add('hidden');
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
